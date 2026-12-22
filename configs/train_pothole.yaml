@@ -1,0 +1,26 @@
+# CivicLens AI - Pothole / Road Damage Detection Training Config
+task_name: pothole
+dataset_key: road_damage
+data_yaml: data/processed/road_damage/data.yaml
+pretrained_weights: models/pretrained/yolo11n.pt
+output_model_path: models/pothole/best.pt
+
+# Hyperparameters (tuned for 4GB VRAM RTX 3050 GPU, with CPU fallback)
+epochs: 12
+patience: 4
+imgsz_gpu: 640
+batch_gpu: 12
+imgsz_cpu: 416
+batch_cpu: 16
+optimizer: auto
+lr0: 0.01
+lrf: 0.01
+weight_decay: 0.0005
+hsv_h: 0.015
+hsv_s: 0.7
+hsv_v: 0.4
+fliplr: 0.5
+mosaic: 1.0
+close_mosaic: 3
+seed: 42
+save_period: 1

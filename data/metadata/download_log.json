@@ -27,6 +27,26 @@
         "complaints": "skipped_existing"
       },
       "finished_at_utc": "2026-12-22T07:03:12Z"
+    },
+    {
+      "started_at_utc": "2026-12-22T14:47:24Z",
+      "requested": [
+        "water_leakage"
+      ],
+      "results": {
+        "water_leakage": "failed"
+      },
+      "finished_at_utc": "2026-12-22T14:47:24Z"
+    },
+    {
+      "started_at_utc": "2026-12-22T14:48:51Z",
+      "requested": [
+        "water_leakage"
+      ],
+      "results": {
+        "water_leakage": "success"
+      },
+      "finished_at_utc": "2026-12-22T14:49:31Z"
     }
   ],
   "datasets": {
@@ -80,10 +100,11 @@
       "timestamp_utc": "2026-12-22T06:24:43Z"
     },
     "water_leakage": {
-      "status": "auth_required",
+      "status": "success",
       "url": "https://universe.roboflow.com/water-leakage-detection/water-leakage/dataset/1",
-      "error": "Roboflow API key required. Set ROBOFLOW_API_KEY in environment/.env or pass --roboflow-api-key. Never invent credentials.",
-      "timestamp_utc": "2026-12-22T07:03:12Z"
+      "export_format": "yolov8",
+      "path": "data\\raw\\water_leakage",
+      "timestamp_utc": "2026-12-22T14:49:31Z"
     }
   }
 }

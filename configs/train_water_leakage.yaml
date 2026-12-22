@@ -1,0 +1,29 @@
+# CivicLens AI - Water Leakage Detection Training Config
+task_name: water_leakage
+dataset_key: water_leakage
+data_yaml: data/processed/water_leakage/data.yaml
+pretrained_weights: models/pretrained/yolo11n.pt
+output_model_path: models/water_leakage/best.pt
+
+epochs: 25
+patience: 6
+imgsz_gpu: 640
+batch_gpu: 8
+imgsz_cpu: 416
+batch_cpu: 16
+optimizer: auto
+lr0: 0.01
+lrf: 0.01
+weight_decay: 0.0005
+hsv_h: 0.015
+hsv_s: 0.7
+hsv_v: 0.4
+degrees: 5.0
+translate: 0.1
+scale: 0.5
+fliplr: 0.5
+mosaic: 1.0
+mixup: 0.0
+close_mosaic: 5
+seed: 42
+save_period: -1

@@ -1,0 +1,92 @@
+{
+  "task_name": "pothole",
+  "split": "test",
+  "evaluated_at_utc": "2026-12-22T14:23:57Z",
+  "model_path": "models\\pothole\\best.pt",
+  "device": "0",
+  "imgsz": 640,
+  "overall": {
+    "precision": 0.565397,
+    "recall": 0.489497,
+    "f1": 0.524716,
+    "mAP50": 0.509063,
+    "mAP50_95": 0.251235
+  },
+  "per_class": [
+    {
+      "class_id": 0,
+      "class_name": "D00",
+      "precision": 0.577537,
+      "recall": 0.570916,
+      "f1": 0.574207,
+      "map50": 0.571997,
+      "map50_95": 0.297021
+    },
+    {
+      "class_id": 1,
+      "class_name": "D10",
+      "precision": 0.518602,
+      "recall": 0.512363,
+      "f1": 0.515464,
+      "map50": 0.511766,
+      "map50_95": 0.235477
+    },
+    {
+      "class_id": 2,
+      "class_name": "D20",
+      "precision": 0.633343,
+      "recall": 0.545094,
+      "f1": 0.585914,
+      "map50": 0.602141,
+      "map50_95": 0.327995
+    },
+    {
+      "class_id": 3,
+      "class_name": "D40",
+      "precision": 0.532105,
+      "recall": 0.329616,
+      "f1": 0.40707,
+      "map50": 0.350348,
+      "map50_95": 0.144448
+    }
+  ],
+  "confusion_matrix_matrix": [
+    [
+      1653.0,
+      212.0,
+      225.0,
+      35.0,
+      120966.0
+    ],
+    [
+      362.0,
+      1079.0,
+      36.0,
+      11.0,
+      84015.0
+    ],
+    [
+      358.0,
+      131.0,
+      1057.0,
+      149.0,
+      80230.0
+    ],
+    [
+      92.0,
+      7.0,
+      79.0,
+      551.0,
+      63627.0
+    ],
+    [
+      45.0,
+      27.0,
+      29.0,
+      61.0,
+      0.0
+    ]
+  ],
+  "eval_dir": "runs\\pothole_eval_test",
+  "per_class_chart": "models\\pothole\\test_per_class_metrics.png"
+}

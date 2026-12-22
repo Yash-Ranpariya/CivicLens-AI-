@@ -1,0 +1,31 @@
+# CivicLens AI - Garbage Detection Training Config (Fixed TACO Dataset)
+# Points to data/processed/garbage_fixed/data_oversampled.yaml (10 consolidated classes,
+# clamped bboxes, train-only repeat-factor oversampling, zero split leakage).
+task_name: garbage
+dataset_key: garbage_fixed
+data_yaml: data/processed/garbage_fixed/data_oversampled.yaml
+pretrained_weights: models/pretrained/yolo11n.pt
+output_model_path: models/garbage/best.pt
+
+epochs: 50
+patience: 10
+imgsz_gpu: 640
+batch_gpu: 12
+imgsz_cpu: 416
+batch_cpu: 16
+optimizer: auto
+lr0: 0.01
+lrf: 0.01
+weight_decay: 0.0005
+hsv_h: 0.015
+hsv_s: 0.7
+hsv_v: 0.4
+degrees: 10.0
+translate: 0.1
+scale: 0.5
+fliplr: 0.5
+mosaic: 1.0
+mixup: 0.15
+close_mosaic: 10
+seed: 42
+save_period: 5

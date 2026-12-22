@@ -513,9 +513,15 @@ def prepare_water_leakage() -> dict[str, Any]:
                     if len(parts) < 5:
                         continue
                     cls_id = int(float(parts[0]))
-                    xc, yc, bw, bh = [max(0.0, min(1.0, float(v))) for v in parts[1:5]]
-                    if 0 <= cls_id < len(class_names) and bw > 0 and bh > 0:
-                        boxes.append((cls_id, xc, yc, bw, bh))
+                    xc, yc, bw, bh = [float(v) for v in parts[1:5]]
+                    cx1 = max(0.0, min(1.0, xc - bw / 2.0))
+                    cy1 = max(0.0, min(1.0, yc - bh / 2.0))
+                    cx2 = max(0.0, min(1.0, xc + bw / 2.0))
+                    cy2 = max(0.0, min(1.0, yc + bh / 2.0))
+                    nw = cx2 - cx1
+                    nh = cy2 - cy1
+                    if 0 <= cls_id < len(class_names) and nw > 0 and nh > 0:
+                        boxes.append((cls_id, (cx1 + cx2) / 2.0, (cy1 + cy2) / 2.0, nw, nh))
             valid_records.append(
                 {
                     "src_path": str(img_path),

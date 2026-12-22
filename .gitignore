@@ -1,11 +1,15 @@
+# Virtual environment & local tool caches
+.venv/
+.ultralytics/
+runs/
+weights/
+models/pretrained/*.pt
+
 # Python
 __pycache__/
 *.py[cod]
 *$py.class
 *.egg-info/
-.venv/
-venv/
-env/
 .env
 
 # Large raw and processed datasets (never commit multi-GB archives/images)

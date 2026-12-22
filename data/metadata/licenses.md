@@ -26,8 +26,8 @@ All third-party datasets retain their original licenses and attribution requirem
 
 ## 3. Water Leakage Detection
 - **Source:** https://universe.roboflow.com/water-leakage-detection/water-leakage/dataset/1
-- **License:** Subject to the dataset license published on Roboflow Universe (`water-leakage-detection/water-leakage/dataset/1`, downloaded via official Roboflow API). Check the downloaded `README.roboflow.txt` / `data.yaml` upon authenticated download for exact license metadata.
-- **Attribution:** Roboflow Universe — `water-leakage-detection/water-leakage` (Version 1).
+- **License:** Creative Commons Attribution 4.0 International (**CC BY 4.0**), verified in downloaded `data/raw/water_leakage/README.roboflow.txt` and `data.yaml`.
+- **Attribution:** Roboflow Universe user contribution — `water-leakage-detection/water-leakage` (Version 1, exported `2025-03-30`).
 
 ---
 

@@ -1,0 +1,97 @@
+{
+  "generated_at_utc": "2026-12-22T14:34:27Z",
+  "output_dir": "data\\processed\\garbage_fixed",
+  "images_scanned": 1500,
+  "corrupted_images_removed": 0,
+  "exact_duplicates_removed": 0,
+  "near_duplicate_clusters": 1494,
+  "oob_boxes_inspected": 7,
+  "oob_boxes_clamped_valid": 7,
+  "annotations_excluded": 0,
+  "consolidated_classes": 10,
+  "imbalance_ratio_before": 667.0,
+  "imbalance_ratio_after": 6.07,
+  "total_class_distribution": {
+    "cap_lid_tab": 475,
+    "cigarette": 667,
+    "glass": 254,
+    "metal_can": 363,
+    "other_litter": 561,
+    "paper_cardboard": 497,
+    "plastic_bag_wrapper": 850,
+    "plastic_bottle": 335,
+    "plastic_container_utensil": 642,
+    "styrofoam_foam": 140
+  },
+  "splits": {
+    "train": {
+      "images": 1051,
+      "annotations": 3292,
+      "class_distribution": {
+        "cap_lid_tab": 330,
+        "cigarette": 463,
+        "glass": 165,
+        "metal_can": 252,
+        "other_litter": 390,
+        "paper_cardboard": 346,
+        "plastic_bag_wrapper": 569,
+        "plastic_bottle": 233,
+        "plastic_container_utensil": 446,
+        "styrofoam_foam": 98
+      }
+    },
+    "val": {
+      "images": 224,
+      "annotations": 734,
+      "class_distribution": {
+        "cap_lid_tab": 72,
+        "cigarette": 102,
+        "glass": 36,
+        "metal_can": 55,
+        "other_litter": 85,
+        "paper_cardboard": 75,
+        "plastic_bag_wrapper": 139,
+        "plastic_bottle": 51,
+        "plastic_container_utensil": 98,
+        "styrofoam_foam": 21
+      }
+    },
+    "test": {
+      "images": 225,
+      "annotations": 758,
+      "class_distribution": {
+        "cap_lid_tab": 73,
+        "cigarette": 102,
+        "glass": 53,
+        "metal_can": 56,
+        "other_litter": 86,
+        "paper_cardboard": 76,
+        "plastic_bag_wrapper": 142,
+        "plastic_bottle": 51,
+        "plastic_container_utensil": 98,
+        "styrofoam_foam": 21
+      }
+    }
+  },
+  "train_oversampling": {
+    "manifest_path": "data\\processed\\garbage_fixed\\train_oversampled.txt",
+    "base_train_images": 1051,
+    "oversampled_train_entries": 1202,
+    "repeat_factor_histogram": {
+      "1": 900,
+      "2": 151
+    },
+    "oversampled_class_box_counts": {
+      "cap_lid_tab": 381,
+      "cigarette": 518,
+      "glass": 330,
+      "metal_can": 273,
+      "other_litter": 470,
+      "paper_cardboard": 393,
+      "plastic_bag_wrapper": 656,
+      "plastic_bottle": 262,
+      "plastic_container_utensil": 492,
+      "styrofoam_foam": 196
+    }
+  }
+}

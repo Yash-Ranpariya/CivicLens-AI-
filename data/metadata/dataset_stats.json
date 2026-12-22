@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-22T07:03:26Z",
+  "generated_at_utc": "2026-12-22T14:50:20Z",
   "datasets": {
     "road_damage": {
       "status": "prepared",
@@ -422,6 +422,43 @@
       },
       "raw_size_bytes": 5466473629,
       "processed_size_bytes": 2617634437
+    },
+    "water_leakage": {
+      "status": "prepared",
+      "original_format": "yolov8",
+      "processed_format": "yolo",
+      "total_images_scanned": 3435,
+      "corrupted_images_removed": 0,
+      "exact_duplicates_removed": 0,
+      "near_duplicate_clusters": 2783,
+      "classes": [
+        "0"
+      ],
+      "splits": {
+        "train": {
+          "images": 2487,
+          "annotations": 4485,
+          "class_distribution": {
+            "0": 4485
+          }
+        },
+        "val": {
+          "images": 491,
+          "annotations": 925,
+          "class_distribution": {
+            "0": 925
+          }
+        },
+        "test": {
+          "images": 457,
+          "annotations": 884,
+          "class_distribution": {
+            "0": 884
+          }
+        }
+      },
+      "raw_size_bytes": 127489521,
+      "processed_size_bytes": 127492901
     }
   },
   "sources_metadata": {

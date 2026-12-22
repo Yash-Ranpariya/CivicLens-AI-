@@ -1,0 +1,779 @@
+{
+  "generated_at_utc": "2026-12-22T14:34:27Z",
+  "source_annotations": "data\\raw\\garbage\\extracted\\TACO\\data\\annotations.json",
+  "raw_files_modified": false,
+  "original_class_count": 60,
+  "removed_classes": {
+    "Plastified paper bag": "Zero instances (0/4784 annotations) in the official Zenodo 3587843 annotations.json release; category exists in taxonomy schema only."
+  },
+  "retained_consolidated_classes": [
+    {
+      "id": 0,
+      "name": "plastic_bag_wrapper"
+    },
+    {
+      "id": 1,
+      "name": "plastic_bottle"
+    },
+    {
+      "id": 2,
+      "name": "plastic_container_utensil"
+    },
+    {
+      "id": 3,
+      "name": "cap_lid_tab"
+    },
+    {
+      "id": 4,
+      "name": "metal_can"
+    },
+    {
+      "id": 5,
+      "name": "paper_cardboard"
+    },
+    {
+      "id": 6,
+      "name": "glass"
+    },
+    {
+      "id": 7,
+      "name": "styrofoam_foam"
+    },
+    {
+      "id": 8,
+      "name": "cigarette"
+    },
+    {
+      "id": 9,
+      "name": "other_litter"
+    }
+  ],
+  "original_to_target_mapping": [
+    {
+      "original_id": 0,
+      "original_name": "Aluminium foil",
+      "original_supercategory": "Aluminium foil",
+      "raw_annotation_count": 62,
+      "status": "mapped",
+      "target_id": 4,
+      "target_name": "metal_can"
+    },
+    {
+      "original_id": 1,
+      "original_name": "Battery",
+      "original_supercategory": "Battery",
+      "raw_annotation_count": 2,
+      "status": "mapped",
+      "target_id": 4,
+      "target_name": "metal_can"
+    },
+    {
+      "original_id": 2,
+      "original_name": "Aluminium blister pack",
+      "original_supercategory": "Blister pack",
+      "raw_annotation_count": 6,
+      "status": "mapped",
+      "target_id": 4,
+      "target_name": "metal_can"
+    },
+    {
+      "original_id": 3,
+      "original_name": "Carded blister pack",
+      "original_supercategory": "Blister pack",
+      "raw_annotation_count": 1,
+      "status": "mapped",
+      "target_id": 2,
+      "target_name": "plastic_container_utensil"
+    },
+    {
+      "original_id": 4,
+      "original_name": "Other plastic bottle",
+      "original_supercategory": "Bottle",
+      "raw_annotation_count": 50,
+      "status": "mapped",
+      "target_id": 1,
+      "target_name": "plastic_bottle"
+    },
+    {
+      "original_id": 5,
+      "original_name": "Clear plastic bottle",
+      "original_supercategory": "Bottle",
+      "raw_annotation_count": 285,
+      "status": "mapped",
+      "target_id": 1,
+      "target_name": "plastic_bottle"
+    },
+    {
+      "original_id": 6,
+      "original_name": "Glass bottle",
+      "original_supercategory": "Bottle",
+      "raw_annotation_count": 104,
+      "status": "mapped",
+      "target_id": 6,
+      "target_name": "glass"
+    },
+    {
+      "original_id": 7,
+      "original_name": "Plastic bottle cap",
+      "original_supercategory": "Bottle cap",
+      "raw_annotation_count": 209,
+      "status": "mapped",
+      "target_id": 3,
+      "target_name": "cap_lid_tab"
+    },
+    {
+      "original_id": 8,
+      "original_name": "Metal bottle cap",
+      "original_supercategory": "Bottle cap",
+      "raw_annotation_count": 80,
+      "status": "mapped",
+      "target_id": 3,
+      "target_name": "cap_lid_tab"
+    },
+    {
+      "original_id": 9,
+      "original_name": "Broken glass",
+      "original_supercategory": "Broken glass",
+      "raw_annotation_count": 138,
+      "status": "mapped",
+      "target_id": 6,
+      "target_name": "glass"
+    },
+    {
+      "original_id": 10,
+      "original_name": "Food Can",
+      "original_supercategory": "Can",
+      "raw_annotation_count": 34,
+      "status": "mapped",
+      "target_id": 4,
+      "target_name": "metal_can"
+    },
+    {
+      "original_id": 11,
+      "original_name": "Aerosol",
+      "original_supercategory": "Can",
+      "raw_annotation_count": 10,
+      "status": "mapped",
+      "target_id": 4,
+      "target_name": "metal_can"
+    },
+    {
+      "original_id": 12,
+      "original_name": "Drink can",
+      "original_supercategory": "Can",
+      "raw_annotation_count": 229,
+      "status": "mapped",
+      "target_id": 4,
+      "target_name": "metal_can"
+    },
+    {
+      "original_id": 13,
+      "original_name": "Toilet tube",
+      "original_supercategory": "Carton",
+      "raw_annotation_count": 5,
+      "status": "mapped",
+      "target_id": 5,
+      "target_name": "paper_cardboard"
+    },
+    {
+      "original_id": 14,
+      "original_name": "Other carton",
+      "original_supercategory": "Carton",
+      "raw_annotation_count": 93,
+      "status": "mapped",
+      "target_id": 5,
+      "target_name": "paper_cardboard"
+    },
+    {
+      "original_id": 15,
+      "original_name": "Egg carton",
+      "original_supercategory": "Carton",
+      "raw_annotation_count": 11,
+      "status": "mapped",
+      "target_id": 5,
+      "target_name": "paper_cardboard"
+    },
+    {
+      "original_id": 16,
+      "original_name": "Drink carton",
+      "original_supercategory": "Carton",
+      "raw_annotation_count": 45,
+      "status": "mapped",
+      "target_id": 5,
+      "target_name": "paper_cardboard"
+    },
+    {
+      "original_id": 17,
+      "original_name": "Corrugated carton",
+      "original_supercategory": "Carton",
+      "raw_annotation_count": 64,
+      "status": "mapped",
+      "target_id": 5,
+      "target_name": "paper_cardboard"
+    },
+    {
+      "original_id": 18,
+      "original_name": "Meal carton",
+      "original_supercategory": "Carton",
+      "raw_annotation_count": 30,
+      "status": "mapped",
+      "target_id": 5,
+      "target_name": "paper_cardboard"
+    },
+    {
+      "original_id": 19,
+      "original_name": "Pizza box",
+      "original_supercategory": "Carton",
+      "raw_annotation_count": 3,
+      "status": "mapped",
+      "target_id": 5,
+      "target_name": "paper_cardboard"
+    },
+    {
+      "original_id": 20,
+      "original_name": "Paper cup",
+      "original_supercategory": "Cup",
+      "raw_annotation_count": 67,
+      "status": "mapped",
+      "target_id": 5,
+      "target_name": "paper_cardboard"
+    },
+    {
+      "original_id": 21,
+      "original_name": "Disposable plastic cup",
+      "original_supercategory": "Cup",
+      "raw_annotation_count": 104,
+      "status": "mapped",
+      "target_id": 2,
+      "target_name": "plastic_container_utensil"
+    },
+    {
+      "original_id": 22,
+      "original_name": "Foam cup",
+      "original_supercategory": "Cup",
+      "raw_annotation_count": 13,
+      "status": "mapped",
+      "target_id": 7,
+      "target_name": "styrofoam_foam"
+    },
+    {
+      "original_id": 23,
+      "original_name": "Glass cup",
+      "original_supercategory": "Cup",
+      "raw_annotation_count": 6,
+      "status": "mapped",
+      "target_id": 6,
+      "target_name": "glass"
+    },
+    {
+      "original_id": 24,
+      "original_name": "Other plastic cup",
+      "original_supercategory": "Cup",
+      "raw_annotation_count": 2,
+      "status": "mapped",
+      "target_id": 2,
+      "target_name": "plastic_container_utensil"
+    },
+    {
+      "original_id": 25,
+      "original_name": "Food waste",
+      "original_supercategory": "Food waste",
+      "raw_annotation_count": 8,
+      "status": "mapped",
+      "target_id": 9,
+      "target_name": "other_litter"
+    },
+    {
+      "original_id": 26,
+      "original_name": "Glass jar",
+      "original_supercategory": "Glass jar",
+      "raw_annotation_count": 6,
+      "status": "mapped",
+      "target_id": 6,
+      "target_name": "glass"
+    },
+    {
+      "original_id": 27,
+      "original_name": "Plastic lid",
+      "original_supercategory": "Lid",
+      "raw_annotation_count": 77,
+      "status": "mapped",
+      "target_id": 3,
+      "target_name": "cap_lid_tab"
+    },
+    {
+      "original_id": 28,
+      "original_name": "Metal lid",
+      "original_supercategory": "Lid",
+      "raw_annotation_count": 10,
+      "status": "mapped",
+      "target_id": 3,
+      "target_name": "cap_lid_tab"
+    },
+    {
+      "original_id": 29,
+      "original_name": "Other plastic",
+      "original_supercategory": "Other plastic",
+      "raw_annotation_count": 273,
+      "status": "mapped",
+      "target_id": 2,
+      "target_name": "plastic_container_utensil"
+    },
+    {
+      "original_id": 30,
+      "original_name": "Magazine paper",
+      "original_supercategory": "Paper",
+      "raw_annotation_count": 12,
+      "status": "mapped",
+      "target_id": 5,
+      "target_name": "paper_cardboard"
+    },
+    {
+      "original_id": 31,
+      "original_name": "Tissues",
+      "original_supercategory": "Paper",
+      "raw_annotation_count": 42,
+      "status": "mapped",
+      "target_id": 5,
+      "target_name": "paper_cardboard"
+    },
+    {
+      "original_id": 32,
+      "original_name": "Wrapping paper",
+      "original_supercategory": "Paper",
+      "raw_annotation_count": 12,
+      "status": "mapped",
+      "target_id": 5,
+      "target_name": "paper_cardboard"
+    },
+    {
+      "original_id": 33,
+      "original_name": "Normal paper",
+      "original_supercategory": "Paper",
+      "raw_annotation_count": 82,
+      "status": "mapped",
+      "target_id": 5,
+      "target_name": "paper_cardboard"
+    },
+    {
+      "original_id": 34,
+      "original_name": "Paper bag",
+      "original_supercategory": "Paper bag",
+      "raw_annotation_count": 27,
+      "status": "mapped",
+      "target_id": 5,
+      "target_name": "paper_cardboard"
+    },
+    {
+      "original_id": 35,
+      "original_name": "Plastified paper bag",
+      "original_supercategory": "Paper bag",
+      "raw_annotation_count": 0,
+      "status": "removed",
+      "removal_reason": "Zero instances (0/4784 annotations) in the official Zenodo 3587843 annotations.json release; category exists in taxonomy schema only.",
+      "target_id": null,
+      "target_name": null
+    },
+    {
+      "original_id": 36,
+      "original_name": "Plastic film",
+      "original_supercategory": "Plastic bag & wrapper",
+      "raw_annotation_count": 451,
+      "status": "mapped",
+      "target_id": 0,
+      "target_name": "plastic_bag_wrapper"
+    },
+    {
+      "original_id": 37,
+      "original_name": "Six pack rings",
+      "original_supercategory": "Plastic bag & wrapper",
+      "raw_annotation_count": 5,
+      "status": "mapped",
+      "target_id": 0,
+      "target_name": "plastic_bag_wrapper"
+    },
+    {
+      "original_id": 38,
+      "original_name": "Garbage bag",
+      "original_supercategory": "Plastic bag & wrapper",
+      "raw_annotation_count": 31,
+      "status": "mapped",
+      "target_id": 0,
+      "target_name": "plastic_bag_wrapper"
+    },
+    {
+      "original_id": 39,
+      "original_name": "Other plastic wrapper",
+      "original_supercategory": "Plastic bag & wrapper",
+      "raw_annotation_count": 260,
+      "status": "mapped",
+      "target_id": 0,
+      "target_name": "plastic_bag_wrapper"
+    },
+    {
+      "original_id": 40,
+      "original_name": "Single-use carrier bag",
+      "original_supercategory": "Plastic bag & wrapper",
+      "raw_annotation_count": 61,
+      "status": "mapped",
+      "target_id": 0,
+      "target_name": "plastic_bag_wrapper"
+    },
+    {
+      "original_id": 41,
+      "original_name": "Polypropylene bag",
+      "original_supercategory": "Plastic bag & wrapper",
+      "raw_annotation_count": 3,
+      "status": "mapped",
+      "target_id": 0,
+      "target_name": "plastic_bag_wrapper"
+    },
+    {
+      "original_id": 42,
+      "original_name": "Crisp packet",
+      "original_supercategory": "Plastic bag & wrapper",
+      "raw_annotation_count": 39,
+      "status": "mapped",
+      "target_id": 0,
+      "target_name": "plastic_bag_wrapper"
+    },
+    {
+      "original_id": 43,
+      "original_name": "Spread tub",
+      "original_supercategory": "Plastic container",
+      "raw_annotation_count": 9,
+      "status": "mapped",
+      "target_id": 2,
+      "target_name": "plastic_container_utensil"
+    },
+    {
+      "original_id": 44,
+      "original_name": "Tupperware",
+      "original_supercategory": "Plastic container",
+      "raw_annotation_count": 4,
+      "status": "mapped",
+      "target_id": 2,
+      "target_name": "plastic_container_utensil"
+    },
+    {
+      "original_id": 45,
+      "original_name": "Disposable food container",
+      "original_supercategory": "Plastic container",
+      "raw_annotation_count": 38,
+      "status": "mapped",
+      "target_id": 2,
+      "target_name": "plastic_container_utensil"
+    },
+    {
+      "original_id": 46,
+      "original_name": "Foam food container",
+      "original_supercategory": "Plastic container",
+      "raw_annotation_count": 15,
+      "status": "mapped",
+      "target_id": 7,
+      "target_name": "styrofoam_foam"
+    },
+    {
+      "original_id": 47,
+      "original_name": "Other plastic container",
+      "original_supercategory": "Plastic container",
+      "raw_annotation_count": 6,
+      "status": "mapped",
+      "target_id": 2,
+      "target_name": "plastic_container_utensil"
+    },
+    {
+      "original_id": 48,
+      "original_name": "Plastic glooves",
+      "original_supercategory": "Plastic glooves",
+      "raw_annotation_count": 4,
+      "status": "mapped",
+      "target_id": 2,
+      "target_name": "plastic_container_utensil"
+    },
+    {
+      "original_id": 49,
+      "original_name": "Plastic utensils",
+      "original_supercategory": "Plastic utensils",
+      "raw_annotation_count": 37,
+      "status": "mapped",
+      "target_id": 2,
+      "target_name": "plastic_container_utensil"
+    },
+    {
+      "original_id": 50,
+      "original_name": "Pop tab",
+      "original_supercategory": "Pop tab",
+      "raw_annotation_count": 99,
+      "status": "mapped",
+      "target_id": 3,
+      "target_name": "cap_lid_tab"
+    },
+    {
+      "original_id": 51,
+      "original_name": "Rope & strings",
+      "original_supercategory": "Rope & strings",
+      "raw_annotation_count": 29,
+      "status": "mapped",
+      "target_id": 9,
+      "target_name": "other_litter"
+    },
+    {
+      "original_id": 52,
+      "original_name": "Scrap metal",
+      "original_supercategory": "Scrap metal",
+      "raw_annotation_count": 20,
+      "status": "mapped",
+      "target_id": 4,
+      "target_name": "metal_can"
+    },
+    {
+      "original_id": 53,
+      "original_name": "Shoe",
+      "original_supercategory": "Shoe",
+      "raw_annotation_count": 7,
+      "status": "mapped",
+      "target_id": 9,
+      "target_name": "other_litter"
+    },
+    {
+      "original_id": 54,
+      "original_name": "Squeezable tube",
+      "original_supercategory": "Squeezable tube",
+      "raw_annotation_count": 7,
+      "status": "mapped",
+      "target_id": 2,
+      "target_name": "plastic_container_utensil"
+    },
+    {
+      "original_id": 55,
+      "original_name": "Plastic straw",
+      "original_supercategory": "Straw",
+      "raw_annotation_count": 157,
+      "status": "mapped",
+      "target_id": 2,
+      "target_name": "plastic_container_utensil"
+    },
+    {
+      "original_id": 56,
+      "original_name": "Paper straw",
+      "original_supercategory": "Straw",
+      "raw_annotation_count": 4,
+      "status": "mapped",
+      "target_id": 5,
+      "target_name": "paper_cardboard"
+    },
+    {
+      "original_id": 57,
+      "original_name": "Styrofoam piece",
+      "original_supercategory": "Styrofoam piece",
+      "raw_annotation_count": 112,
+      "status": "mapped",
+      "target_id": 7,
+      "target_name": "styrofoam_foam"
+    },
+    {
+      "original_id": 58,
+      "original_name": "Unlabeled litter",
+      "original_supercategory": "Unlabeled litter",
+      "raw_annotation_count": 517,
+      "status": "mapped",
+      "target_id": 9,
+      "target_name": "other_litter"
+    },
+    {
+      "original_id": 59,
+      "original_name": "Cigarette",
+      "original_supercategory": "Cigarette",
+      "raw_annotation_count": 667,
+      "status": "mapped",
+      "target_id": 8,
+      "target_name": "cigarette"
+    }
+  ],
+  "oob_box_resolutions": [
+    {
+      "ann_id": 371,
+      "image_id": 109,
+      "image_file": "batch_10/000008.jpg",
+      "img_wh": [
+        1824.0,
+        4000.0
+      ],
+      "original_category_id": 36,
+      "original_category_name": "Plastic film",
+      "mapped_class_name": "plastic_bag_wrapper",
+      "raw_xyxy": [
+        1003.0,
+        -1.0,
+        1790.0,
+        410.0
+      ],
+      "clamped_xyxy": [
+        1003.0,
+        0.0,
+        1790.0,
+        410.0
+      ],
+      "retained_area_ratio": 0.997567,
+      "action": "clamped_to_image_bounds"
+    },
+    {
+      "ann_id": 387,
+      "image_id": 112,
+      "image_file": "batch_10/000011.jpg",
+      "img_wh": [
+        4000.0,
+        1824.0
+      ],
+      "original_category_id": 36,
+      "original_category_name": "Plastic film",
+      "mapped_class_name": "plastic_bag_wrapper",
+      "raw_xyxy": [
+        1408.0,
+        -1.0,
+        1777.0,
+        470.0
+      ],
+      "clamped_xyxy": [
+        1408.0,
+        0.0,
+        1777.0,
+        470.0
+      ],
+      "retained_area_ratio": 0.997877,
+      "action": "clamped_to_image_bounds"
+    },
+    {
+      "ann_id": 707,
+      "image_id": 209,
+      "image_file": "batch_11/000008.jpg",
+      "img_wh": [
+        1824.0,
+        4000.0
+      ],
+      "original_category_id": 57,
+      "original_category_name": "Styrofoam piece",
+      "mapped_class_name": "styrofoam_foam",
+      "raw_xyxy": [
+        0.0,
+        -1.0,
+        1352.0,
+        2363.0
+      ],
+      "clamped_xyxy": [
+        0.0,
+        0.0,
+        1352.0,
+        2363.0
+      ],
+      "retained_area_ratio": 0.999577,
+      "action": "clamped_to_image_bounds"
+    },
+    {
+      "ann_id": 859,
+      "image_id": 278,
+      "image_file": "batch_11/000077.jpg",
+      "img_wh": [
+        3024.0,
+        4032.0
+      ],
+      "original_category_id": 58,
+      "original_category_name": "Unlabeled litter",
+      "mapped_class_name": "other_litter",
+      "raw_xyxy": [
+        -1.0,
+        366.0,
+        197.0,
+        673.0
+      ],
+      "clamped_xyxy": [
+        0.0,
+        366.0,
+        197.0,
+        673.0
+      ],
+      "retained_area_ratio": 0.994949,
+      "action": "clamped_to_image_bounds"
+    },
+    {
+      "ann_id": 1621,
+      "image_id": 457,
+      "image_file": "batch_13/000056.jpg",
+      "img_wh": [
+        3120.0,
+        4160.0
+      ],
+      "original_category_id": 33,
+      "original_category_name": "Normal paper",
+      "mapped_class_name": "paper_cardboard",
+      "raw_xyxy": [
+        799.0,
+        -1.0,
+        1291.0,
+        483.0
+      ],
+      "clamped_xyxy": [
+        799.0,
+        0.0,
+        1291.0,
+        483.0
+      ],
+      "retained_area_ratio": 0.997934,
+      "action": "clamped_to_image_bounds"
+    },
+    {
+      "ann_id": 1777,
+      "image_id": 549,
+      "image_file": "batch_14/000048.jpg",
+      "img_wh": [
+        842.0,
+        474.0
+      ],
+      "original_category_id": 5,
+      "original_category_name": "Clear plastic bottle",
+      "mapped_class_name": "plastic_bottle",
+      "raw_xyxy": [
+        171.03125,
+        -1.3166667,
+        689.3875,
+        412.11667
+      ],
+      "clamped_xyxy": [
+        171.03125,
+        0.0,
+        689.3875,
+        412.11667
+      ],
+      "retained_area_ratio": 0.996815,
+      "action": "clamped_to_image_bounds"
+    },
+    {
+      "ann_id": 2186,
+      "image_id": 679,
+      "image_file": "batch_15/000078.jpg",
+      "img_wh": [
+        2448.0,
+        3264.0
+      ],
+      "original_category_id": 34,
+      "original_category_name": "Paper bag",
+      "mapped_class_name": "paper_cardboard",
+      "raw_xyxy": [
+        1311.0,
+        -0.5,
+        1597.0,
+        588.5
+      ],
+      "clamped_xyxy": [
+        1311.0,
+        0.0,
+        1597.0,
+        588.5
+      ],
+      "retained_area_ratio": 0.999151,
+      "action": "clamped_to_image_bounds"
+    }
+  ],
+  "excluded_annotations": []
+}
