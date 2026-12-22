@@ -1,0 +1,59 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+.env
+
+# Large raw and processed datasets (never commit multi-GB archives/images)
+data/raw/*
+!data/raw/.gitkeep
+!data/raw/road_damage/
+!data/raw/garbage/
+!data/raw/water_leakage/
+!data/raw/complaints/
+data/raw/road_damage/*
+!data/raw/road_damage/.gitkeep
+data/raw/garbage/*
+!data/raw/garbage/.gitkeep
+data/raw/water_leakage/*
+!data/raw/water_leakage/.gitkeep
+data/raw/complaints/*
+!data/raw/complaints/.gitkeep
+
+data/processed/*
+!data/processed/.gitkeep
+!data/processed/road_damage/
+!data/processed/garbage/
+!data/processed/water_leakage/
+!data/processed/complaints/
+data/processed/road_damage/*
+!data/processed/road_damage/.gitkeep
+data/processed/garbage/*
+!data/processed/garbage/.gitkeep
+data/processed/water_leakage/*
+!data/processed/water_leakage/.gitkeep
+data/processed/complaints/*
+!data/processed/complaints/.gitkeep
+
+# Custom real-world field photos (keep templates/docs, ignore large media)
+data/custom/*/images/*
+!data/custom/*/images/.gitkeep
+data/custom/*/labels/*
+!data/custom/*/labels/.gitkeep
+
+# Archives & partial downloads
+*.zip
+*.tar
+*.tar.gz
+*.part
+*.tmp
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

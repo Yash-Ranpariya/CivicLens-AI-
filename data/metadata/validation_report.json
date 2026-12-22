@@ -1,0 +1,68 @@
+{
+  "validated_at_utc": "2026-12-22T07:07:17Z",
+  "missing_directories": [],
+  "missing_metadata": [],
+  "datasets": {
+    "road_damage": {
+      "status": "valid",
+      "passed": true,
+      "nc": 4,
+      "counts": {
+        "train": {
+          "images": 21634,
+          "boxes": 31171
+        },
+        "val": {
+          "images": 4356,
+          "boxes": 6403
+        },
+        "test": {
+          "images": 4233,
+          "boxes": 6199
+        }
+      },
+      "leakage_detected": false,
+      "error_count": 0,
+      "errors_sample": []
+    },
+    "garbage": {
+      "status": "valid",
+      "passed": true,
+      "nc": 60,
+      "counts": {
+        "train": {
+          "images": 1052,
+          "boxes": 3403
+        },
+        "val": {
+          "images": 220,
+          "boxes": 764
+        },
+        "test": {
+          "images": 228,
+          "boxes": 617
+        }
+      },
+      "leakage_detected": false,
+      "error_count": 0,
+      "errors_sample": []
+    },
+    "water_leakage": {
+      "status": "missing",
+      "passed": false,
+      "reason": "data.yaml not found"
+    },
+    "complaints": {
+      "status": "valid",
+      "passed": true,
+      "counts": {
+        "train": 16491,
+        "val": 3534,
+        "test": 3534
+      },
+      "leakage_detected": false,
+      "error_count": 0,
+      "errors_sample": []
+    }
+  }
+}

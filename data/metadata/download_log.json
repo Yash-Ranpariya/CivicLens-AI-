@@ -1,0 +1,89 @@
+{
+  "runs": [
+    {
+      "started_at_utc": "2026-12-22T06:12:31Z",
+      "requested": [
+        "complaints",
+        "garbage"
+      ],
+      "results": {
+        "complaints": "success",
+        "garbage": "failed"
+      },
+      "finished_at_utc": "2026-12-22T06:13:50Z"
+    },
+    {
+      "started_at_utc": "2026-12-22T06:15:49Z",
+      "requested": [
+        "road_damage",
+        "garbage",
+        "water_leakage",
+        "complaints"
+      ],
+      "results": {
+        "road_damage": "partial_subset",
+        "garbage": "success",
+        "water_leakage": "auth_required",
+        "complaints": "skipped_existing"
+      },
+      "finished_at_utc": "2026-12-22T07:03:12Z"
+    }
+  ],
+  "datasets": {
+    "complaints": {
+      "status": "skipped_existing",
+      "url": "https://data.cityofnewyork.us/resource/erm2-nwe9.json",
+      "path": "data\\raw\\complaints\\nyc_311_raw.json",
+      "records": 24000,
+      "bytes": 18718354,
+      "timestamp_utc": "2026-12-22T07:03:12Z"
+    },
+    "garbage": {
+      "status": "success",
+      "resumed_from_bytes": 2431647744,
+      "url": "https://zenodo.org/api/records/3587843/files/TACO.zip/content",
+      "path": "data\\raw\\garbage\\TACO.zip",
+      "bytes": 2719810615,
+      "md5": "e9149407d883e21a8d224feef8210920",
+      "checksum_verified": true,
+      "zenodo_record": "https://zenodo.org/records/3587843",
+      "timestamp_utc": "2026-12-22T07:03:12Z"
+    },
+    "road_damage": {
+      "status": "partial_subset",
+      "url": "https://ndownloader.figshare.com/files/38030910",
+      "countries": [
+        "India",
+        "Japan",
+        "United_States",
+        "Czech",
+        "China_MotorBike",
+        "China_Drone"
+      ],
+      "excluded_countries": [
+        "Norway (10.61 GB excluded due to disk constraint)"
+      ],
+      "downloaded_country_zips": [
+        "RDD2022/China_Drone.zip",
+        "RDD2022/China_MotorBike.zip",
+        "RDD2022/Czech.zip",
+        "RDD2022/India.zip",
+        "RDD2022/Japan.zip",
+        "RDD2022/United_States.zip"
+      ],
+      "skipped_existing_country_zips": [],
+      "checksum_verified": true,
+      "bytes": 2652984835,
+      "primary_url": "https://bigdatacup.s3.ap-northeast-1.amazonaws.com/2022/CRDDC2022/RDD2022/RDD2022.zip",
+      "primary_error": "HTTP 403 (Forbidden) at https://bigdatacup.s3.ap-northeast-1.amazonaws.com/2022/CRDDC2022/RDD2022/RDD2022.zip",
+      "note": "Downloaded official Figshare subset (India, Japan, United_States, Czech, China_MotorBike, China_Drone) due to local disk constraint (17.47 GB free). Run with --rdd-mode full if you free >= 28 GB.",
+      "timestamp_utc": "2026-12-22T06:24:43Z"
+    },
+    "water_leakage": {
+      "status": "auth_required",
+      "url": "https://universe.roboflow.com/water-leakage-detection/water-leakage/dataset/1",
+      "error": "Roboflow API key required. Set ROBOFLOW_API_KEY in environment/.env or pass --roboflow-api-key. Never invent credentials.",
+      "timestamp_utc": "2026-12-22T07:03:12Z"
+    }
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "project": "CivicLens AI",
+  "generated_at_utc": "2026-12-22T06:00:00Z",
+  "datasets": {
+    "road_damage": {
+      "name": "RDD2022 - Road Damage Dataset",
+      "task": "object_detection",
+      "target_format": "yolo",
+      "original_format": "pascal_voc_xml",
+      "primary_url": "https://bigdatacup.s3.ap-northeast-1.amazonaws.com/2022/CRDDC2022/RDD2022/RDD2022.zip",
+      "official_repo": "https://github.com/sekilab/RoadDamageDetector",
+      "official_challenge_page": "https://crddc2022.sekilab.global/data/",
+      "official_figshare_article": "https://figshare.com/articles/dataset/RDD2022_-_The_multi-national_Road_Damage_Dataset_released_through_CRDDC_2022/21431547",
+      "official_figshare_api": "https://api.figshare.com/v2/articles/21431547",
+      "official_figshare_download_url": "https://ndownloader.figshare.com/files/38030910",
+      "expected_size_bytes": 13264172619,
+      "expected_md5": "b62bd51d2ffcfaa76c60f234f0cc2bb3",
+      "classes": ["D00", "D10", "D20", "D40"],
+      "class_descriptions": {
+        "D00": "Longitudinal Crack",
+        "D10": "Transverse Crack",
+        "D20": "Alligator Crack",
+        "D40": "Pothole"
+      },
+      "license": "CC BY-SA 4.0 (per sekilab/RoadDamageDetector repository)",
+      "attribution": "Arya, D., Maeda, H., Ghosh, S. K., Toshniwal, D., & Sekimoto, Y. (2022). RDD2022: A multi-national image dataset for automatic Road Damage Detection."
+    },
+    "garbage": {
+      "name": "TACO - Trash Annotations in Context",
+      "task": "object_detection",
+      "target_format": "yolo",
+      "original_format": "coco_json",
+      "zenodo_record_url": "https://zenodo.org/records/3587843",
+      "zenodo_api_url": "https://zenodo.org/api/records/3587843",
+      "download_url": "https://zenodo.org/api/records/3587843/files/TACO.zip/content",
+      "official_repo": "https://github.com/pedropro/TACO",
+      "expected_size_bytes": 2719810615,
+      "expected_md5": "e9149407d883e21a8d224feef8210920",
+      "license": "CC BY 4.0",
+      "attribution": "Proença, P. F., & Simões, P. (2020). TACO: Trash Annotations in Context for Litter Detection. arXiv:2003.06975."
+    },
+    "water_leakage": {
+      "name": "Water Leakage Detection (Roboflow Universe)",
+      "task": "object_detection",
+      "target_format": "yolo",
+      "original_format": "yolov8",
+      "source_url": "https://universe.roboflow.com/water-leakage-detection/water-leakage/dataset/1",
+      "workspace": "water-leakage-detection",
+      "project": "water-leakage",
+      "version": 1,
+      "export_format": "yolov8",
+      "requires_auth": true,
+      "auth_env_var": "ROBOFLOW_API_KEY",
+      "license": "Refer to Roboflow Universe dataset page (CC BY 4.0 / project license)",
+      "attribution": "Roboflow Universe contributors - water-leakage-detection/water-leakage v1"
+    },
+    "complaints": {
+      "name": "NYC 311 Service Requests (2020 to Present)",
+      "task": "tabular_classification_and_routing",
+      "target_format": "csv_and_jsonl",
+      "original_format": "socrata_json",
+      "portal_url": "https://data.cityofnewyork.us/Social-Services/311-Service-Requests-from-2020-to-Present/erm2-nwe9",
+      "api_docs_url": "https://dev.socrata.com/foundry/data.cityofnewyork.us/erm2-nwe9",
+      "api_endpoint": "https://data.cityofnewyork.us/resource/erm2-nwe9.json",
+      "optional_auth_env_var": "NYC_APP_TOKEN",
+      "filtered_complaint_types": [
+        "Street Condition",
+        "Sidewalk Condition",
+        "Street Light Condition",
+        "Traffic Signal Condition",
+        "Dirty Condition",
+        "Illegal Dumping",
+        "UNSANITARY CONDITION",
+        "Water System",
+        "WATER LEAK",
+        "Sewer",
+        "Damaged Tree",
+        "Missed Collection"
+      ],
+      "license": "NYC Open Data Terms of Use (Public Domain / Open Data)",
+      "attribution": "City of New York - NYC Open Data 311 Service Requests (erm2-nwe9)"
+    }
+  }
+}

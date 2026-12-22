@@ -1,0 +1,1 @@
+complaint_id,created_date,city,ward_or_zone,locality,latitude,longitude,issue_category,complaint_type,descriptor,language,complaint_text,status,source,verified_real
