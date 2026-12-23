@@ -10,6 +10,7 @@ __pycache__/
 *.py[cod]
 *$py.class
 *.egg-info/
+.pytest_cache/
 .env
 
 # Large raw and processed datasets (never commit multi-GB archives/images)
@@ -55,6 +56,7 @@ data/custom/*/labels/*
 *.tar.gz
 *.part
 *.tmp
+uploads/
 
 # OS & Editor
 .DS_Store

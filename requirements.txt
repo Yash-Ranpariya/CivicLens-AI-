@@ -1,4 +1,4 @@
-# CivicLens AI - Dataset Collection, Preparation & Validation Dependencies
+# CivicLens AI - Dataset, ML Training & FastAPI Backend Dependencies
 requests>=2.31.0
 tqdm>=4.66.0
 Pillow>=10.0.0
@@ -10,3 +10,20 @@ scikit-learn>=1.3.0
 roboflow>=1.1.0
 python-dotenv>=1.0.0
 remotezip>=0.12.2
+ultralytics>=8.3.0
+matplotlib>=3.8.0
+
+# FastAPI Backend & MongoDB
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+pymongo>=4.8.0
+PyJWT>=2.9.0
+bcrypt>=4.1.0
+python-multipart>=0.0.9
+pydantic-settings>=2.4.0
+email-validator>=2.1.0
+
+# Testing
+pytest>=8.0.0
+httpx>=0.27.0
+mongomock>=4.2.0
