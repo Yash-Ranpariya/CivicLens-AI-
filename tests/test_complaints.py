@@ -112,6 +112,43 @@ def test_complaint_lifecycle_and_rbac(
     assert after_del.status_code == 404
 
 
+def test_cross_citizen_complaint_privacy_and_orphan_cleanup(
+    client: TestClient, db_handle, sample_pothole_image: Path
+) -> None:
+    cit_a = register_and_login(client, "priv_a@civiclens.in")
+    cit_b = register_and_login(client, "priv_b@civiclens.in")
+    admin = register_and_login(
+        client, "priv_admin@civiclens.in", role="admin", admin_invite_code="pytest-admin-invite-code"
+    )
+    h_a = {"Authorization": f"Bearer {cit_a['access_token']}"}
+    h_b = {"Authorization": f"Bearer {cit_b['access_token']}"}
+    h_adm = {"Authorization": f"Bearer {admin['access_token']}"}
+
+    cid = client.post(
+        "/api/complaints",
+        headers=h_a,
+        json={"title": "Private pothole near home", "description": "Testing isolation", "category": "road_damage"},
+    ).json()["id"]
+    with sample_pothole_image.open("rb") as f:
+        up = client.post(
+            f"/api/complaints/{cid}/image",
+            headers=h_a,
+            files={"file": (sample_pothole_image.name, f, "image/jpeg")},
+        )
+    assert up.status_code == 200
+    pred_id = up.json()["ai_prediction_id"]
+
+    # Citizen B cannot fetch Citizen A's complaint or list it or inspect its AI prediction
+    assert client.get(f"/api/complaints/{cid}", headers=h_b).status_code == 403
+    assert client.get("/api/complaints", headers=h_b).json()["total"] == 0
+    assert client.get(f"/api/ai/predictions/{pred_id}", headers=h_b).status_code == 403
+
+    # Admin delete cleans up notifications & model_predictions orphans
+    assert client.delete(f"/api/complaints/{cid}", headers=h_adm).status_code == 200
+    assert db_handle["notifications"].count_documents({}) == 0
+    assert db_handle["model_predictions"].count_documents({}) == 0
+
+
 def test_upload_validation_rejects_invalid_files(client: TestClient) -> None:
     citizen = register_and_login(client, "c2@civiclens.in")
     headers = {"Authorization": f"Bearer {citizen['access_token']}"}

@@ -92,6 +92,8 @@ export interface AIDetectResponse {
   detections: DetectionBox[];
   available_models: string[];
   skipped_tasks: Record<string, string>;
+  needs_human_confirmation?: boolean;
+  confirmation_reason?: string | null;
   created_at?: string | null;
 }
 

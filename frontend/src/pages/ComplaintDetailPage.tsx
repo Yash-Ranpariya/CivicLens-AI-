@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, MapPin, ShieldAlert, Trash2 } from "lucide-react";
 import { api, ApiError } from "../api/client";
@@ -17,7 +17,10 @@ import {
   SurfaceCard,
 } from "../components/ui/Primitives";
 import { AnnotatedImageViewer } from "../components/ai/AnnotatedImageViewer";
-import { ComplaintMap } from "../components/map/ComplaintMap";
+
+const ComplaintMap = lazy(() =>
+  import("../components/map/ComplaintMap").then((m) => ({ default: m.ComplaintMap }))
+);
 
 export function ComplaintDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -215,7 +218,9 @@ export function ComplaintDetailPage() {
                     {complaint.location.latitude?.toFixed(4)}, {complaint.location.longitude?.toFixed(4)}
                   </span>
                 </div>
-                <ComplaintMap complaints={[complaint]} selectedId={complaint.id} heightClass="h-52" />
+                <Suspense fallback={<Skeleton className="h-52" />}>
+                  <ComplaintMap complaints={[complaint]} selectedId={complaint.id} heightClass="h-52" />
+                </Suspense>
               </SurfaceCard>
             )}
 

@@ -1,6 +1,7 @@
-import React, { useState } from "react";
+import React, { Suspense, lazy, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
+  AlertTriangle,
   Camera,
   CheckCircle2,
   LocateFixed,
@@ -14,9 +15,12 @@ import { useToast } from "../context/ToastContext";
 import type { AIDetectResponse, ComplaintCategory } from "../types/api";
 import { CATEGORY_LABELS, formatConfidence } from "../lib/format";
 import { AppShell } from "../components/layout/AppShell";
-import { Button, SurfaceCard } from "../components/ui/Primitives";
+import { Button, Skeleton, SurfaceCard } from "../components/ui/Primitives";
 import { AnnotatedImageViewer } from "../components/ai/AnnotatedImageViewer";
-import { ComplaintMap } from "../components/map/ComplaintMap";
+
+const ComplaintMap = lazy(() =>
+  import("../components/map/ComplaintMap").then((m) => ({ default: m.ComplaintMap }))
+);
 
 const USER_CATEGORIES: ComplaintCategory[] = [
   "road_damage",
@@ -61,6 +65,7 @@ export function ReportComplaintPage() {
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [categoryVerified, setCategoryVerified] = useState(false);
 
   const attachFile = (chosen: File | undefined | null) => {
     if (!chosen) return;
@@ -138,11 +143,25 @@ export function ReportComplaintPage() {
     );
   };
 
+  const needsExplicitConfirmation = Boolean(
+    aiPreview &&
+      (aiPreview.needs_human_confirmation ||
+        aiPreview.detection_count === 0 ||
+        (aiPreview.top_confidence ?? 0) < 0.45)
+  );
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     if (title.trim().length < 3 || description.trim().length < 5) {
       setError("Please provide a descriptive title (min 3 chars) and description (min 5 chars).");
+      return;
+    }
+    if (needsExplicitConfirmation && !categoryVerified) {
+      setError(
+        "AI confidence is insufficient for automatic categorization. Please confirm your selected category in Step 2 before submitting."
+      );
+      setStep(2);
       return;
     }
 
@@ -355,30 +374,64 @@ export function ReportComplaintPage() {
         {step === 2 && (
           <SurfaceCard className="p-5 sm:p-6 space-y-5 max-w-3xl">
             {aiPreview && (
-              <div className="bg-[#F6F5F0] border border-[#E5E5DF] rounded-md p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="text-xs">
-                  <span className="uppercase tracking-wider text-[#727873] font-semibold block">
-                    AI Prediction (Advisory)
-                  </span>
-                  <p className="text-sm font-medium text-[#202A27] mt-0.5">
-                    {aiPreview.detected_category
-                      ? `${CATEGORY_LABELS[aiPreview.detected_category]} · Confidence ${formatConfidence(
-                          aiPreview.top_confidence
-                        )} (${aiPreview.detection_count} detections)`
-                      : "No automated detection exceeded confidence threshold"}
-                  </p>
+              <div className="space-y-3">
+                <div className="bg-[#F6F5F0] border border-[#E5E5DF] rounded-md p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="text-xs">
+                    <span className="uppercase tracking-wider text-[#727873] font-semibold block">
+                      AI Prediction (Advisory)
+                    </span>
+                    <p className="text-sm font-medium text-[#202A27] mt-0.5">
+                      {aiPreview.detected_category
+                        ? `${CATEGORY_LABELS[aiPreview.detected_category]} · Confidence ${formatConfidence(
+                            aiPreview.top_confidence
+                          )} (${aiPreview.detection_count} detections)`
+                        : "No automated detection exceeded confidence threshold"}
+                    </p>
+                  </div>
+                  {aiPreview.detected_category &&
+                    aiPreview.detected_category !== confirmedCategory && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="secondary"
+                        onClick={() => {
+                          setConfirmedCategory(aiPreview.detected_category!);
+                          setCategoryVerified(true);
+                        }}
+                      >
+                        Use AI Suggestion
+                      </Button>
+                    )}
                 </div>
-                {aiPreview.detected_category &&
-                  aiPreview.detected_category !== confirmedCategory && (
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="secondary"
-                      onClick={() => setConfirmedCategory(aiPreview.detected_category!)}
-                    >
-                      Use AI Suggestion
-                    </Button>
-                  )}
+
+                {needsExplicitConfirmation && (
+                  <div className="bg-[#F8F3E6] border border-[#E7D8B1] rounded-md p-3.5 text-xs space-y-2">
+                    <div className="flex items-start gap-2 text-[#6B4B16]">
+                      <AlertTriangle className="w-4 h-4 text-[#C28A32] shrink-0 mt-0.5" />
+                      <div>
+                        <p className="font-semibold text-[#202A27]">
+                          Human Category Confirmation Required
+                        </p>
+                        <p className="mt-0.5">
+                          {aiPreview.confirmation_reason ||
+                            "Confidence is moderate or unverified. Confirm the final civic category below."}
+                        </p>
+                      </div>
+                    </div>
+                    <label className="inline-flex items-center gap-2 cursor-pointer pt-1 text-[#202A27] font-medium">
+                      <input
+                        type="checkbox"
+                        checked={categoryVerified}
+                        onChange={(e) => setCategoryVerified(e.target.checked)}
+                        className="w-4 h-4 accent-[#53665A]"
+                      />
+                      <span>
+                        I confirm this complaint belongs to{" "}
+                        <strong>{CATEGORY_LABELS[confirmedCategory]}</strong>.
+                      </span>
+                    </label>
+                  </div>
+                )}
               </div>
             )}
 
@@ -533,11 +586,13 @@ export function ReportComplaintPage() {
               <p className="text-xs text-[#727873]">
                 Click anywhere on the OpenStreetMap canvas to pin exact field coordinates.
               </p>
-              <ComplaintMap
-                pickLocation={coords}
-                onPickLocation={(c) => setCoords(c)}
-                heightClass="h-[320px] sm:h-[420px]"
-              />
+              <Suspense fallback={<Skeleton className="h-[320px] sm:h-[420px]" />}>
+                <ComplaintMap
+                  pickLocation={coords}
+                  onPickLocation={(c) => setCoords(c)}
+                  heightClass="h-[320px] sm:h-[420px]"
+                />
+              </Suspense>
             </div>
           </div>
         )}

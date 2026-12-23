@@ -15,7 +15,7 @@ from backend.schemas.ai import (
     PriorityPredictRequest,
     PriorityPredictResponse,
 )
-from backend.security import get_current_user
+from backend.security import get_current_user, rate_limit
 from backend.services.ai_service import get_predictor, run_detection_and_persist
 from backend.services.file_service import validate_and_read_image
 from backend.services.priority_service import get_priority_service
@@ -43,6 +43,7 @@ async def detect_civic_issues(
     complaint_id: str | None = Query(default=None),
     current_user: dict[str, Any] = Depends(get_current_user),
     db: Database = Depends(get_db),
+    _: None = Depends(rate_limit("ai_detect", max_requests=30, window_seconds=60)),
 ) -> AIDetectResponse:
     """Run available trained YOLO models on an uploaded image and log the prediction."""
     raw_bytes, filename, _ = await validate_and_read_image(file)
@@ -74,6 +75,11 @@ def get_prediction_by_id(
     doc = db["model_predictions"].find_one({"_id": ObjectId(prediction_id)})
     if not doc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Prediction record not found.")
+    if current_user.get("role") != "admin" and doc.get("user_id") != current_user["_id"]:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Access denied: prediction belongs to another account.",
+        )
     return AIDetectResponse(
         ok=True,
         prediction_id=str(doc["_id"]),

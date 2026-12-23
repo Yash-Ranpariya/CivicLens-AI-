@@ -31,6 +31,8 @@ class AIDetectResponse(BaseModel):
     detections: list[DetectionBox] = Field(default_factory=list)
     available_models: list[str] = Field(default_factory=list)
     skipped_tasks: dict[str, str] = Field(default_factory=dict)
+    needs_human_confirmation: bool = False
+    confirmation_reason: str | None = None
     created_at: datetime | None = None
 
 

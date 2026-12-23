@@ -11,6 +11,7 @@ import {
   PlusCircle,
   ScanSearch,
   ShieldCheck,
+  User,
   X,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
@@ -201,12 +202,12 @@ export function AppShell({
           </Link>
 
           <div className="flex items-center justify-between gap-2">
-            <div className="min-w-0">
+            <Link to="/profile" className="min-w-0 flex-1 hover:opacity-80">
               <p className="text-xs font-semibold text-[#202A27] truncate">{user?.full_name}</p>
               <p className="text-[11px] text-[#727873] capitalize truncate">
-                {user?.role} · {user?.email}
+                {user?.role} · Profile settings
               </p>
-            </div>
+            </Link>
             <button
               type="button"
               onClick={handleLogout}
@@ -298,6 +299,18 @@ export function AppShell({
                   <span>Citizen View</span>
                 </NavLink>
               )}
+              <NavLink
+                to="/profile"
+                onClick={() => setDrawerOpen(false)}
+                className={({ isActive }) =>
+                  `flex items-center gap-3 px-3 py-3 rounded-md text-sm font-medium min-h-[44px] ${
+                    isActive ? "bg-[#53665A] text-white" : "text-[#202A27] hover:bg-[#F6F5F0]"
+                  }`
+                }
+              >
+                <User className="w-[18px] h-[18px]" />
+                <span>Profile Settings</span>
+              </NavLink>
             </div>
             <div className="pt-3 border-t border-[#E5E5DF] space-y-3">
               <div>
@@ -320,7 +333,7 @@ export function AppShell({
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-5 border-b border-[#E5E5DF] mb-6">
             <div className="min-w-0">
-              <h1 className="font-display font-bold text-xl sm:text-2xl text-[#202A27] truncate">
+              <h1 className="font-display font-bold text-xl sm:text-2xl text-[#202A27] leading-snug break-words">
                 {title}
               </h1>
               {subtitle && <p className="text-sm text-[#727873] mt-0.5">{subtitle}</p>}

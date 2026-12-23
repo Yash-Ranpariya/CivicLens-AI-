@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any
 
 from bson import ObjectId
@@ -10,6 +11,7 @@ from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, 
 from pymongo import DESCENDING
 from pymongo.database import Database
 
+from backend.config import PROJECT_ROOT, get_settings
 from backend.database import get_db
 from backend.schemas.complaints import (
     ComplaintCategory,
@@ -210,7 +212,7 @@ def list_complaints(
         query["status"] = complaint_status
     if priority is not None:
         query["priority"] = priority
-    if mine_only:
+    if mine_only or current_user.get("role") != "admin":
         query["user_id"] = current_user["_id"]
 
     total = db["complaints"].count_documents(query)
@@ -231,11 +233,16 @@ def get_complaint_by_id(
     current_user: dict[str, Any] = Depends(get_current_user),
     db: Database = Depends(get_db),
 ) -> ComplaintResponse:
-    """Fetch a single complaint by ID."""
+    """Fetch a single complaint by ID (owner or admin only)."""
     oid = _parse_object_id(complaint_id)
     doc = db["complaints"].find_one({"_id": oid})
     if not doc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Complaint not found.")
+    if doc["user_id"] != current_user["_id"] and current_user.get("role") != "admin":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Access denied: you may only inspect complaints submitted by your account.",
+        )
     return _serialize_complaint(doc)
 
 
@@ -282,9 +289,25 @@ def delete_complaint(
     admin_user: dict[str, Any] = Depends(require_roles("admin")),
     db: Database = Depends(get_db),
 ) -> dict[str, Any]:
-    """Delete a complaint by ID (Admin only)."""
+    """Delete a complaint and clean up linked notifications, predictions, and uploaded evidence (Admin only)."""
     oid = _parse_object_id(complaint_id)
-    res = db["complaints"].delete_one({"_id": oid})
-    if res.deleted_count == 0:
+    doc = db["complaints"].find_one({"_id": oid})
+    if not doc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Complaint not found.")
+
+    db["complaints"].delete_one({"_id": oid})
+    db["notifications"].delete_many({"complaint_id": oid})
+    db["model_predictions"].delete_many({"complaint_id": oid})
+
+    rel_img = doc.get("image_path")
+    if rel_img:
+        settings = get_settings()
+        cand = Path(rel_img)
+        if not cand.is_absolute():
+            cand = PROJECT_ROOT / cand
+        resolved = cand.resolve()
+        allowed_roots = [settings.upload_dir.resolve(), (PROJECT_ROOT / "uploads").resolve()]
+        if resolved.exists() and any(root in resolved.parents for root in allowed_roots):
+            resolved.unlink(missing_ok=True)
+
     return {"deleted": True, "id": complaint_id}

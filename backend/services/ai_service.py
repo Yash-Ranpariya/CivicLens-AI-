@@ -103,6 +103,23 @@ def run_detection_and_persist(
     detections = normalize_detections(raw_result.get("detections", []))
     detected_category = detections[0]["civic_category"] if detections else None
     top_confidence = detections[0]["confidence"] if detections else None
+
+    needs_confirmation = False
+    confirmation_reason = None
+    if not detections:
+        needs_confirmation = True
+        confirmation_reason = "No visual hazard exceeded confidence threshold; resident must select category manually."
+    elif top_confidence is not None and top_confidence < 0.45:
+        needs_confirmation = True
+        confirmation_reason = (
+            f"Moderate confidence ({top_confidence:.1%}); confirm category manually before submission."
+        )
+    elif detected_category == "garbage":
+        needs_confirmation = True
+        confirmation_reason = (
+            "Waste detection spans fine-grained litter classes; verify the suggested Garbage category manually."
+        )
+
     now = datetime.now(timezone.utc)
 
     doc = {
@@ -135,5 +152,7 @@ def run_detection_and_persist(
         "detections": detections,
         "available_models": list(predictor.models.keys()),
         "skipped_tasks": raw_result.get("skipped_tasks", {}),
+        "needs_human_confirmation": needs_confirmation,
+        "confirmation_reason": confirmation_reason,
         "created_at": now,
     }

@@ -40,3 +40,7 @@ class TokenResponse(BaseModel):
     token_type: str = "bearer"
     expires_in: int
     user: UserResponse
+
+
+class UserProfileUpdateRequest(BaseModel):
+    full_name: str = Field(min_length=2, max_length=120)

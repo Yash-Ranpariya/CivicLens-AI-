@@ -127,8 +127,8 @@ class PriorityService:
             score += 16
             reasons.append("AI detected pothole hazard (D40): +16")
         if "0" in labels or "Water Leakage" in labels:
-            score += 14
-            reasons.append("AI detected active water leakage: +14")
+            score += 10
+            reasons.append("AI detected active water leakage: +10")
         if "glass" in labels or "Glass" in labels:
             score += 10
             reasons.append("AI detected glass hazard: +10")

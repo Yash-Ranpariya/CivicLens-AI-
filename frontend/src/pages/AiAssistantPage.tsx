@@ -450,7 +450,7 @@ export function AiAssistantPage() {
                     : "Ask a reporting question or track your complaint..."
                 }
                 aria-label="Chat message"
-                className="flex-1 min-h-[44px] px-3.5 text-sm bg-[#F6F5F0] border border-[#E5E5DF] rounded-md focus:outline-none focus:border-[#53665A]"
+                className="flex-1 min-w-0 min-h-[44px] px-3.5 text-sm bg-[#F6F5F0] border border-[#E5E5DF] rounded-md focus:outline-none focus:border-[#53665A]"
               />
               <Button type="submit" loading={sending} disabled={!inputMsg.trim()} className="shrink-0">
                 <Send className="w-4 h-4" />

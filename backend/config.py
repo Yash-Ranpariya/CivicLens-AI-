@@ -87,6 +87,11 @@ class Settings(BaseSettings):
         alias="CORS_ORIGINS",
     )
 
+    # Distributed Rate Limiting (Redis with safe fallback)
+    redis_url: str = Field(default="", alias="REDIS_URL")
+    rate_limit_enabled: bool = Field(default=True, alias="RATE_LIMIT_ENABLED")
+    rate_limit_fail_open: bool = Field(default=True, alias="RATE_LIMIT_FAIL_OPEN")
+
     def resolved_jwt_secret(self) -> str:
         """Return configured JWT secret or raise in production if unset."""
         if self.jwt_secret_key.strip():

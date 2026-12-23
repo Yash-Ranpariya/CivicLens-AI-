@@ -106,6 +106,12 @@ export const api = {
 
   getMe: () => request<UserResponse>("/api/auth/me"),
 
+  updateProfile: (payload: { full_name: string }) =>
+    request<UserResponse>("/api/auth/me", {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
+
   createComplaint: (payload: {
     title: string;
     description: string;

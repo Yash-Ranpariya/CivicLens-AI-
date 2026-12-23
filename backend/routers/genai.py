@@ -26,7 +26,7 @@ from backend.schemas.genai import (
     GenAISourceRef,
     GenAIStatusResponse,
 )
-from backend.security import get_current_user
+from backend.security import get_current_user, rate_limit
 
 router = APIRouter(prefix="/api/genai", tags=["GenAI Civic Assistant"])
 
@@ -104,6 +104,7 @@ def genai_chat(
     payload: GenAIChatRequest,
     current_user: dict[str, Any] = Depends(get_current_user),
     db: Database = Depends(get_db),
+    _: None = Depends(rate_limit("genai_chat", max_requests=30, window_seconds=60)),
 ) -> GenAIChatResponse:
     """Answer civic infrastructure questions using FAISS RAG + privacy-scoped MongoDB tracking."""
     rag = get_rag()
@@ -191,6 +192,7 @@ def genai_chat(
 def draft_complaint(
     payload: ComplaintDraftRequest,
     current_user: dict[str, Any] = Depends(get_current_user),
+    _: None = Depends(rate_limit("genai_draft", max_requests=20, window_seconds=60)),
 ) -> ComplaintDraftResponse:
     """Convert informal citizen descriptions (en/gu/hi) into structured complaints via real LLM + RAG."""
     rag = get_rag()
