@@ -4,7 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from fastapi import APIRouter, Depends, File, Query, UploadFile
+from bson import ObjectId
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
 from pymongo.database import Database
 
 from backend.database import get_db
@@ -56,6 +57,35 @@ async def detect_civic_issues(
         complaint_id=complaint_id,
     )
     return AIDetectResponse(**result)
+
+
+@router.get("/predictions/{prediction_id}", response_model=AIDetectResponse)
+def get_prediction_by_id(
+    prediction_id: str,
+    current_user: dict[str, Any] = Depends(get_current_user),
+    db: Database = Depends(get_db),
+) -> AIDetectResponse:
+    """Return a persisted AI prediction record including bounding boxes."""
+    if not ObjectId.is_valid(prediction_id):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Invalid prediction ID format: '{prediction_id}'.",
+        )
+    doc = db["model_predictions"].find_one({"_id": ObjectId(prediction_id)})
+    if not doc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Prediction record not found.")
+    return AIDetectResponse(
+        ok=True,
+        prediction_id=str(doc["_id"]),
+        image_size=doc.get("image_size"),
+        detected_category=doc.get("detected_category"),
+        top_confidence=doc.get("top_confidence"),
+        detection_count=int(doc.get("detection_count", 0)),
+        detections=doc.get("detections", []),
+        available_models=doc.get("available_models", []),
+        skipped_tasks=doc.get("skipped_tasks", {}),
+        created_at=doc.get("created_at"),
+    )
 
 
 @router.post("/priority", response_model=PriorityPredictResponse)

@@ -7,10 +7,11 @@ from typing import Any
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from backend.config import get_settings
 from backend.database import ensure_indexes, get_mongo_client
-from backend.routers import ai, auth, complaints, notifications
+from backend.routers import ai, auth, complaints, notifications, public
 from backend.services.ai_service import get_predictor
 from backend.services.priority_service import get_priority_service
 
@@ -53,6 +54,10 @@ def create_app() -> FastAPI:
     app.include_router(complaints.router)
     app.include_router(ai.router)
     app.include_router(notifications.router)
+    app.include_router(public.router)
+
+    settings.upload_dir.mkdir(parents=True, exist_ok=True)
+    app.mount("/uploads/complaints", StaticFiles(directory=str(settings.upload_dir)), name="uploaded_complaints")
 
     @app.get("/health", tags=["Health"])
     def health_check() -> dict[str, Any]:

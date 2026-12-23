@@ -63,7 +63,10 @@ class Settings(BaseSettings):
     ai_default_iou: float = Field(default=0.45, alias="AI_DEFAULT_IOU")
 
     # CORS
-    cors_origins: str = Field(default="http://localhost:3000,http://localhost:5173", alias="CORS_ORIGINS")
+    cors_origins: str = Field(
+        default="http://localhost:3000,http://localhost:5173,http://127.0.0.1:5173",
+        alias="CORS_ORIGINS",
+    )
 
     def resolved_jwt_secret(self) -> str:
         """Return configured JWT secret or raise in production if unset."""
