@@ -7,6 +7,7 @@ import {
   LogOut,
   MapPin,
   Menu,
+  MessageSquare,
   PlusCircle,
   ScanSearch,
   ShieldCheck,
@@ -80,6 +81,12 @@ export function AppShell({
           icon: <MapPin className="w-[18px] h-[18px]" />,
         },
         {
+          to: "/assistant",
+          label: "AI Assistant",
+          shortLabel: "Assistant",
+          icon: <MessageSquare className="w-[18px] h-[18px]" />,
+        },
+        {
           to: "/ai-inspector",
           label: "AI Inspection",
           shortLabel: "AI Scan",
@@ -116,6 +123,12 @@ export function AppShell({
           label: "City Map",
           shortLabel: "Map",
           icon: <MapPin className="w-[18px] h-[18px]" />,
+        },
+        {
+          to: "/assistant",
+          label: "AI Assistant",
+          shortLabel: "Assistant",
+          icon: <MessageSquare className="w-[18px] h-[18px]" />,
         },
         {
           to: "/ai-inspector",

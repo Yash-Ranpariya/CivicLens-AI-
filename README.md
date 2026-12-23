@@ -53,8 +53,9 @@ npm run dev
 
 ## Core Capabilities
 
-- **Public Civic Landing Page (`/`)**: Editorial municipal overview sourced with live telemetry from `GET /api/public/stats`.
+- **Public Civic Landing Page (`/`)**: Editorial municipal overview sourced with live telemetry from `GET /api/public/stats`, custom optical aperture intro, topographic backdrop, and real YOLOv11n detection showcase video.
 - **Citizen Portal (`/dashboard`, `/report`)**: Drag-and-drop & mobile camera upload, optional live AI detection preview (`POST /api/ai/detect`), distinct AI prediction vs. user-confirmed category, GPS + Leaflet pin placement, complaint status timeline, and notification alerts.
+- **GenAI Civic Assistant (`/assistant`)**: Multilingual (`English`, `ગુજરાતી`, `हिन्दी`) RAG assistant backed by FAISS (`knowledge_base/*.md`), privacy-scoped MongoDB complaint tracking, and AI Complaint Writer with one-click `/report` prefill.
 - **AI Visual Inspection (`/ai-inspector`, `/complaints/:id`)**: Side-by-side and SVG bounding-box inspection (`bbox_xyxy`, confidence %, detection count, loaded YOLOv11n metadata) backed by persisted `model_predictions`.
 - **Municipal Operations (`/admin`, `/complaints`, `/map`)**: Real-data intake/resolution trend charts (`Recharts`), ward/category distribution, searchable/sortable queue with mobile card layout & desktop table, OpenStreetMap markers (`Leaflet`), RBAC status updates, and confirmation-guarded deletes.
 
@@ -62,6 +63,7 @@ npm run dev
 
 ## Documentation Index
 
+- GenAI Assistant & RAG Guides: [GENAI_ARCHITECTURE.md](GENAI_ARCHITECTURE.md), [RAG_SETUP.md](RAG_SETUP.md), [GENAI_TEST_REPORT.md](GENAI_TEST_REPORT.md)
 - Design System & UI Tokens: [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md)
 - Responsive Verification Report (6 Viewports): [RESPONSIVE_TEST_REPORT.md](RESPONSIVE_TEST_REPORT.md)
 - REST API Reference: [API_DOCUMENTATION.md](API_DOCUMENTATION.md)

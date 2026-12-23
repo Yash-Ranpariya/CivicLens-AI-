@@ -1,10 +1,15 @@
 import type {
   AIDetectResponse,
   AIModelsStatusResponse,
+  AssistantLanguage,
+  ChatMessageRecord,
   ComplaintCategory,
+  ComplaintDraftResponse,
   ComplaintListResponse,
   ComplaintResponse,
   ComplaintStatus,
+  GenAIChatResponse,
+  GenAIStatusResponse,
   HealthResponse,
   LocationSchema,
   NotificationResponse,
@@ -199,5 +204,29 @@ export const api = {
   markNotificationRead: (id: string) =>
     request<NotificationResponse>(`/api/notifications/${id}/read`, {
       method: "PATCH",
+    }),
+
+  getGenAiStatus: () => request<GenAIStatusResponse>("/api/genai/status", {}, false),
+
+  getGenAiHistory: () => request<ChatMessageRecord[]>("/api/genai/history"),
+
+  clearGenAiHistory: () =>
+    request<{ cleared: number }>("/api/genai/history", { method: "DELETE" }),
+
+  genaiChat: (payload: { message: string; language: AssistantLanguage }) =>
+    request<GenAIChatResponse>("/api/genai/chat", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  genaiDraftComplaint: (payload: {
+    raw_description: string;
+    language: AssistantLanguage;
+    location_hint?: string;
+    category_hint?: ComplaintCategory;
+  }) =>
+    request<ComplaintDraftResponse>("/api/genai/draft-complaint", {
+      method: "POST",
+      body: JSON.stringify(payload),
     }),
 };

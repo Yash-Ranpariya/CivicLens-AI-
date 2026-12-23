@@ -11,6 +11,7 @@ import { ComplaintDetailPage } from "./pages/ComplaintDetailPage";
 import { AdminDashboardPage } from "./pages/AdminDashboardPage";
 import { MapExplorerPage } from "./pages/MapExplorerPage";
 import { AiInspectorPage } from "./pages/AiInspectorPage";
+import { AiAssistantPage } from "./pages/AiAssistantPage";
 
 function ProtectedRoute({
   children,
@@ -87,6 +88,14 @@ export function App() {
               element={
                 <ProtectedRoute>
                   <AiInspectorPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/assistant"
+              element={
+                <ProtectedRoute>
+                  <AiAssistantPage />
                 </ProtectedRoute>
               }
             />

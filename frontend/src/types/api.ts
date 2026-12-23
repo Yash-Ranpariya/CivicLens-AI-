@@ -139,3 +139,71 @@ export interface HealthResponse {
   unavailable_models: Record<string, string>;
   priority_mode: string;
 }
+
+export type AssistantLanguage = "en" | "gu" | "hi";
+
+export interface GenAISourceRef {
+  source_file: string;
+  section_title: string;
+  score: number;
+  excerpt: string;
+}
+
+export interface TrackedComplaintCard {
+  id: string;
+  title: string;
+  category: ComplaintCategory;
+  status: ComplaintStatus;
+  priority: PriorityLevel;
+  ward?: string | null;
+  city: string;
+  resolution_note?: string | null;
+  officially_resolved: boolean;
+  updated_at?: string | null;
+}
+
+export interface GenAIChatResponse {
+  answer: string;
+  language: AssistantLanguage;
+  provider: string;
+  model: string;
+  information_available: boolean;
+  sources: GenAISourceRef[];
+  tracked_complaints: TrackedComplaintCard[];
+  privacy_blocked: boolean;
+  created_at: string;
+}
+
+export interface ComplaintDraftResponse {
+  title: string;
+  description: string;
+  category: ComplaintCategory;
+  location_hint?: string | null;
+  evidence_tips: string[];
+  language: AssistantLanguage;
+  provider: string;
+  model: string;
+  sources: GenAISourceRef[];
+}
+
+export interface ChatMessageRecord {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  language: AssistantLanguage;
+  sources: GenAISourceRef[];
+  tracked_complaints: TrackedComplaintCard[];
+  created_at: string;
+}
+
+export interface GenAIStatusResponse {
+  llm_configured: boolean;
+  llm_provider?: string | null;
+  llm_model?: string | null;
+  status_message: string;
+  rag_ready: boolean;
+  rag_index_type?: string | null;
+  rag_embedding_mode?: string | null;
+  chunk_count: number;
+  knowledge_sources: string[];
+}

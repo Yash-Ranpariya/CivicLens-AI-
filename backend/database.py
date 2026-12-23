@@ -54,3 +54,5 @@ def ensure_indexes(db: Database | None = None) -> None:
 
     target_db["model_predictions"].create_index([("complaint_id", ASCENDING)])
     target_db["model_predictions"].create_index([("created_at", DESCENDING)])
+
+    target_db["genai_messages"].create_index([("user_id", ASCENDING), ("created_at", DESCENDING)])

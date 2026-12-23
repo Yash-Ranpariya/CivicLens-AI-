@@ -1,0 +1,135 @@
+[
+  {
+    "chunk_id": "01_road_damage_reporting__c0",
+    "source_file": "01_road_damage_reporting.md",
+    "section_title": "Supported Road Surface Defect Classes",
+    "chunk_index": 0,
+    "text": "Supported Road Surface Defect Classes\nCivicLens AI uses a dedicated YOLOv11n detector trained on the RDD2022 multi-country road benchmark (`models/pothole/best.pt`) covering four road damage classes:\n- **D00 (Longitudinal Crack):** Cracks running parallel to the traffic direction along the asphalt lane.\n- **D10 (Transverse Crack):** Cracks running perpendicular across the pavement width.\n- **D20 (Alligator Crack):** Interconnected fatigue cracking resembling alligator skin patterns, indicating structural base distr"
+  },
+  {
+    "chunk_id": "01_road_damage_reporting__c1",
+    "source_file": "01_road_damage_reporting.md",
+    "section_title": "Supported Road Surface Defect Classes",
+    "chunk_index": 1,
+    "text": "cted fatigue cracking resembling alligator skin patterns, indicating structural base distress.\n- **D40 (Pothole):** Open cavities, depressions, or dislodged pavement patches posing direct wheel/vehicle hazards."
+  },
+  {
+    "chunk_id": "01_road_damage_reporting__c2",
+    "source_file": "01_road_damage_reporting.md",
+    "section_title": "Photo Evidence Best Practices",
+    "chunk_index": 2,
+    "text": "Photo Evidence Best Practices\n1. Capture the damaged road section in clear daylight from roughly 2–4 meters back so surrounding lane markings or curb context remain visible.\n2. Accepted formats are `.jpg`, `.jpeg`, `.png`, and `.webp` up to `10 MB`.\n3. Enable browser GPS permission or click the OpenStreetMap canvas in the Report Complaint screen to record exact `latitude` and `longitude` coordinates.\n4. On the **Report a Civic Issue** screen, the AI category suggestion is advisory—always confirm the **User-Confirme"
+  },
+  {
+    "chunk_id": "01_road_damage_reporting__c3",
+    "source_file": "01_road_damage_reporting.md",
+    "section_title": "Photo Evidence Best Practices",
+    "chunk_index": 3,
+    "text": "Issue** screen, the AI category suggestion is advisory—always confirm the **User-Confirmed Category** (`road_damage`) before final submission."
+  },
+  {
+    "chunk_id": "01_road_damage_reporting__c4",
+    "source_file": "01_road_damage_reporting.md",
+    "section_title": "Safety Note for Residents",
+    "chunk_index": 4,
+    "text": "Safety Note for Residents\nDo not step into moving traffic lanes to photograph a pothole. Capture photographs from the sidewalk or shoulder safely."
+  },
+  {
+    "chunk_id": "02_garbage_and_sanitation_reporting__c0",
+    "source_file": "02_garbage_and_sanitation_reporting.md",
+    "section_title": "Supported Waste & Litter Classes",
+    "chunk_index": 0,
+    "text": "Supported Waste & Litter Classes\nCivicLens AI includes a YOLOv11n waste detection model (`models/garbage/best.pt`) trained on the cleaned 10-class TACO solid waste dataset:\n- `plastic_bag_wrapper`\n- `plastic_bottle`\n- `plastic_container_utensil`\n- `cap_lid_tab`\n- `metal_can`\n- `paper_cardboard`\n- `glass`\n- `styrofoam_foam`\n- `cigarette`\n- `other_litter`"
+  },
+  {
+    "chunk_id": "02_garbage_and_sanitation_reporting__c1",
+    "source_file": "02_garbage_and_sanitation_reporting.md",
+    "section_title": "How to Submit Effective Waste Complaints",
+    "chunk_index": 1,
+    "text": "How to Submit Effective Waste Complaints\n1. Select **Solid Waste & Garbage (`garbage`)** when reporting overflowing municipal bins, roadside dumping, blocked storm drains with trash, or uncollected commercial refuse.\n2. Include nearby landmark details (street name, ward, crossroad) in the location form so sanitation crews can locate the site without delay.\n3. If multiple waste items or piles appear in one photo, YOLOv11n logs every detected region alongside confidence percentages.\n4. Avoid blurry close-ups where ba"
+  },
+  {
+    "chunk_id": "02_garbage_and_sanitation_reporting__c2",
+    "source_file": "02_garbage_and_sanitation_reporting.md",
+    "section_title": "How to Submit Effective Waste Complaints",
+    "chunk_index": 2,
+    "text": "every detected region alongside confidence percentages.\n4. Avoid blurry close-ups where background context is invisible; frame the full bin or waste accumulation clearly."
+  },
+  {
+    "chunk_id": "03_water_leakage_reporting__c0",
+    "source_file": "03_water_leakage_reporting.md",
+    "section_title": "Scope of Water Leakage Detection",
+    "chunk_index": 0,
+    "text": "Scope of Water Leakage Detection\nCivicLens AI uses a specialized YOLOv11n model (`models/water_leakage/best.pt`) fine-tuned to detect standing surface water, leaking supply valves, and visible water leakage areas."
+  },
+  {
+    "chunk_id": "03_water_leakage_reporting__c1",
+    "source_file": "03_water_leakage_reporting.md",
+    "section_title": "Reporting Water & Pipeline Issues",
+    "chunk_index": 1,
+    "text": "Reporting Water & Pipeline Issues\n1. Use category **Water Leakage (`water_leakage`)** for burst water mains, leaking roadside hydrants, continuous valve seepage, or pooled water damaging road sub-base.\n2. For broken storm grates, missing manhole covers, or damaged streetlights without active water leakage, use **Street Infrastructure (`street_infrastructure`)**.\n3. In the description, state clearly if water supply pressure is affected, whether drinking water is being wasted continuously, or if flooding is near a sc"
+  },
+  {
+    "chunk_id": "03_water_leakage_reporting__c2",
+    "source_file": "03_water_leakage_reporting.md",
+    "section_title": "Reporting Water & Pipeline Issues",
+    "chunk_index": 2,
+    "text": "affected, whether drinking water is being wasted continuously, or if flooding is near a school, hospital, or busy intersection—these signals contribute directly to higher priority scoring."
+  },
+  {
+    "chunk_id": "03_water_leakage_reporting__c3",
+    "source_file": "03_water_leakage_reporting.md",
+    "section_title": "Field Safety Notice",
+    "chunk_index": 3,
+    "text": "Field Safety Notice\nStay clear of deep standing water near exposed power poles or electrical junction boxes while taking evidence photos."
+  },
+  {
+    "chunk_id": "04_complaint_workflow_and_priority__c0",
+    "source_file": "04_complaint_workflow_and_priority.md",
+    "section_title": "End-to-End Submission Steps",
+    "chunk_index": 0,
+    "text": "End-to-End Submission Steps\n1. **Register or Sign In:** Citizens authenticate via JWT (`/api/auth/register` or `/api/auth/login`) so submissions are securely linked to their account.\n2. **Upload Evidence (Optional AI Preview):** Residents upload a photo on `/report` and can optionally run `POST /api/ai/detect` to inspect bounding boxes before filing.\n3. **Confirm Category & Location:** Residents choose the confirmed category, enter title/description, and attach ward/address/GPS coordinates.\n4. **Track Status Update"
+  },
+  {
+    "chunk_id": "04_complaint_workflow_and_priority__c1",
+    "source_file": "04_complaint_workflow_and_priority.md",
+    "section_title": "End-to-End Submission Steps",
+    "chunk_index": 1,
+    "text": "enter title/description, and attach ward/address/GPS coordinates.\n4. **Track Status Updates:** Every complaint progresses through four backend states in MongoDB:\n   - `pending`: Logged and awaiting municipal department triage.\n   - `in_progress`: Assigned to a municipal engineering/sanitation team (`resolution_note` may explain crew dispatch).\n   - `resolved`: Closed after municipal confirmation in the database.\n   - `rejected`: Closed or flagged as invalid/out-of-scope by an administrator."
+  },
+  {
+    "chunk_id": "04_complaint_workflow_and_priority__c2",
+    "source_file": "04_complaint_workflow_and_priority.md",
+    "section_title": "Priority Severity Tiers",
+    "chunk_index": 2,
+    "text": "Priority Severity Tiers\nComplaints receive one of four severity tiers (`Low`, `Medium`, `High`, `Critical`):\n- Urgency cues such as safety hazards (`school`, `hospital`, `flood`, `accident`, `burst`, `emergency`), category baseline weights, and YOLOv11n detection count/confidence elevate the severity score (`0–100`).\n- Only an administrator (`role = \"admin\"`) can change complaint status (`PATCH /api/complaints/{id}/status`) or delete a record (`DELETE /api/complaints/{id}`). Citizens automatically receive real-time"
+  },
+  {
+    "chunk_id": "04_complaint_workflow_and_priority__c3",
+    "source_file": "04_complaint_workflow_and_priority.md",
+    "section_title": "Priority Severity Tiers",
+    "chunk_index": 3,
+    "text": "delete a record (`DELETE /api/complaints/{id}`). Citizens automatically receive real-time alerts (`notifications` collection) whenever their complaint status changes."
+  },
+  {
+    "chunk_id": "05_privacy_safety_and_assistant_scope__c0",
+    "source_file": "05_privacy_safety_and_assistant_scope.md",
+    "section_title": "Citizen Privacy & Record Access Rules",
+    "chunk_index": 0,
+    "text": "Citizen Privacy & Record Access Rules\n1. Citizen accounts can list and track **only complaints owned by their authenticated user account** when using the AI assistant (`user_id == current_user.id`).\n2. Attempts to look up a specific complaint ID belonging to another citizen must be refused to preserve reporter privacy.\n3. Municipal Admin accounts (`role = \"admin\"`) have authorized operational visibility across queue records."
+  },
+  {
+    "chunk_id": "05_privacy_safety_and_assistant_scope__c1",
+    "source_file": "05_privacy_safety_and_assistant_scope.md",
+    "section_title": "Truthfulness & Anti-Hallucination Policy",
+    "chunk_index": 1,
+    "text": "Truthfulness & Anti-Hallucination Policy\n- **Never Invent Statuses:** Complaint status is fetched verbatim from MongoDB. If no matching complaint exists or the ID is invalid, the assistant states that it cannot be found.\n- **No Unverified Official Claims:** The AI Assistant never declares an issue physically fixed unless the database `status` is `resolved` and does not invent municipal bylaw penalties, statutory resolution deadlines (e.g., unverified SLA hours/days), or phone hotlines not documented in retrieved kn"
+  },
+  {
+    "chunk_id": "05_privacy_safety_and_assistant_scope__c2",
+    "source_file": "05_privacy_safety_and_assistant_scope.md",
+    "section_title": "Truthfulness & Anti-Hallucination Policy",
+    "chunk_index": 2,
+    "text": "dlines (e.g., unverified SLA hours/days), or phone hotlines not documented in retrieved knowledge sources.\n- **Unavailable Information:** If a question falls outside retrieved municipal knowledge base documentation or the user's real MongoDB records, the assistant explicitly informs the user that verified information is unavailable."
+  }
+]

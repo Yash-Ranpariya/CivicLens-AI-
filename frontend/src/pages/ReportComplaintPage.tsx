@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   Camera,
   CheckCircle2,
@@ -28,9 +28,18 @@ const USER_CATEGORIES: ComplaintCategory[] = [
 
 export function ReportComplaintPage() {
   const navigate = useNavigate();
+  const routeState = useLocation().state as {
+    draft?: {
+      title?: string;
+      description?: string;
+      category?: ComplaintCategory;
+      address?: string;
+    };
+  } | null;
+  const draft = routeState?.draft;
   const { pushToast } = useToast();
 
-  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [step, setStep] = useState<1 | 2 | 3>(draft ? 2 : 1);
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [dragActive, setDragActive] = useState(false);
@@ -38,11 +47,13 @@ export function ReportComplaintPage() {
   const [aiPreview, setAiPreview] = useState<AIDetectResponse | null>(null);
   const [scanningAi, setScanningAi] = useState(false);
 
-  const [confirmedCategory, setConfirmedCategory] = useState<ComplaintCategory>("road_damage");
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
+  const [confirmedCategory, setConfirmedCategory] = useState<ComplaintCategory>(
+    draft?.category || "road_damage"
+  );
+  const [title, setTitle] = useState(draft?.title || "");
+  const [description, setDescription] = useState(draft?.description || "");
 
-  const [address, setAddress] = useState("");
+  const [address, setAddress] = useState(draft?.address || "");
   const [ward, setWard] = useState("");
   const [city, setCity] = useState("Pune");
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);

@@ -62,6 +62,25 @@ class Settings(BaseSettings):
     ai_default_conf: float = Field(default=0.25, alias="AI_DEFAULT_CONF")
     ai_default_iou: float = Field(default=0.45, alias="AI_DEFAULT_IOU")
 
+    # GenAI Assistant & RAG (Phase 6)
+    llm_provider: str = Field(default="auto", alias="LLM_PROVIDER")
+    llm_model: str = Field(default="", alias="LLM_MODEL")
+    llm_base_url: str = Field(default="", alias="LLM_BASE_URL")
+    gemini_api_key: str = Field(default="", alias="GEMINI_API_KEY")
+    google_api_key: str = Field(default="", alias="GOOGLE_API_KEY")
+    openai_api_key: str = Field(default="", alias="OPENAI_API_KEY")
+    groq_api_key: str = Field(default="", alias="GROQ_API_KEY")
+    llm_api_key: str = Field(default="", alias="LLM_API_KEY")
+    rag_embedding_provider: str = Field(default="auto", alias="RAG_EMBEDDING_PROVIDER")
+    knowledge_base_dir: Path = Field(
+        default=PROJECT_ROOT / "knowledge_base",
+        alias="KNOWLEDGE_BASE_DIR",
+    )
+    rag_index_dir: Path = Field(
+        default=PROJECT_ROOT / "data" / "rag_index",
+        alias="RAG_INDEX_DIR",
+    )
+
     # CORS
     cors_origins: str = Field(
         default="http://localhost:3000,http://localhost:5173,http://127.0.0.1:5173",
