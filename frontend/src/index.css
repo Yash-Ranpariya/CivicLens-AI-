@@ -62,3 +62,55 @@
   background: #C9C9C0;
   border-radius: 3px;
 }
+
+@keyframes introProgress {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0%);
+  }
+}
+
+@keyframes heroRise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.intro-progress-bar {
+  animation: introProgress 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.intro-fade-up {
+  animation: heroRise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-stagger-1 {
+  animation: heroRise 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both;
+}
+.hero-stagger-2 {
+  animation: heroRise 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both;
+}
+.hero-stagger-3 {
+  animation: heroRise 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.22s both;
+}
+.hero-stagger-4 {
+  animation: heroRise 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.28s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-progress-bar,
+  .intro-fade-up,
+  .hero-stagger-1,
+  .hero-stagger-2,
+  .hero-stagger-3,
+  .hero-stagger-4 {
+    animation: none !important;
+  }
+}

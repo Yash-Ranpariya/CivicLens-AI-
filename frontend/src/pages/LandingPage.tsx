@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -6,6 +6,8 @@ import {
   CheckCircle2,
   ClipboardCheck,
   Menu,
+  Pause,
+  Play,
   ScanSearch,
   ShieldCheck,
   UserCheck,
@@ -15,6 +17,8 @@ import { api } from "../api/client";
 import { useAuth } from "../context/AuthContext";
 import type { PublicStatsResponse } from "../types/api";
 import { Button, CivicLogo, Skeleton } from "../components/ui/Primitives";
+import { HeroMotionBackdrop } from "../components/ui/HeroMotionBackdrop";
+import { PageIntroOverlay } from "../components/ui/PageIntroOverlay";
 
 interface AiShowcaseSample {
   id: "road_damage" | "garbage";
@@ -109,6 +113,34 @@ export function LandingPage() {
   const [statsError, setStatsError] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSampleId, setActiveSampleId] = useState<"road_damage" | "garbage">("road_damage");
+  const [introKey, setIntroKey] = useState(0);
+  const [videoPlaying, setVideoPlaying] = useState(true);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+
+  useEffect(() => {
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (reduced && videoRef.current) {
+      videoRef.current.pause();
+      setVideoPlaying(false);
+    }
+  }, []);
+
+  const toggleVideoPlayback = () => {
+    const v = videoRef.current;
+    if (!v) return;
+    if (v.paused) {
+      void v.play();
+      setVideoPlaying(true);
+    } else {
+      v.pause();
+      setVideoPlaying(false);
+    }
+  };
+
+  const replayIntro = () => {
+    sessionStorage.removeItem("civiclens_intro_played_v1");
+    setIntroKey((k) => k + 1);
+  };
 
   useEffect(() => {
     let active = true;
@@ -138,6 +170,8 @@ export function LandingPage() {
 
   return (
     <div className="min-h-screen bg-[#F6F5F0] text-[#202A27]">
+      <PageIntroOverlay key={introKey} />
+
       {/* Minimal Navigation Bar */}
       <header className="sticky top-0 z-30 bg-[#F6F5F0]/95 backdrop-blur-sm border-b border-[#E5E5DF]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
@@ -244,68 +278,99 @@ export function LandingPage() {
         )}
       </header>
 
-      {/* 1. Refined Editorial Hero Section with Authentic Civic Damage Photography */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-12 sm:pt-12 sm:pb-16">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-          <div className="lg:col-span-6 space-y-5">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#53665A]">
-              Municipal Infrastructure Reporting & Triage
-            </p>
-            <h1 className="font-display font-bold text-3xl sm:text-4xl lg:text-[42px] leading-[1.14] text-[#202A27]">
-              Report damaged roads, waste overflow, and water leaks with visual proof.
-            </h1>
-            <p className="text-base text-[#727873] leading-relaxed max-w-xl">
-              CivicLens AI connects residents and municipal engineering teams through geotagged street photographs, automated YOLOv11n defect verification, and transparent status tracking.
-            </p>
+      {/* 1. Refined Editorial Hero Section with Topographic Motion Backdrop & YOLOv11n Reel */}
+      <section className="relative overflow-hidden">
+        <HeroMotionBackdrop />
+        <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-12 sm:pt-12 sm:pb-16">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            <div className="lg:col-span-6 space-y-5">
+              <div className="flex flex-wrap items-center gap-2.5 hero-stagger-1">
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#53665A]">
+                  <span className="w-2 h-2 rounded-full bg-[#477B5C] animate-pulse" />
+                  Municipal Infrastructure Reporting & Triage
+                </span>
+              </div>
+              <h1 className="font-display font-bold text-3xl sm:text-4xl lg:text-[42px] leading-[1.14] text-[#202A27] hero-stagger-1">
+                Report damaged roads, waste overflow, and water leaks with visual proof.
+              </h1>
+              <p className="text-base text-[#727873] leading-relaxed max-w-xl hero-stagger-2">
+                CivicLens AI connects residents and municipal engineering teams through geotagged street photographs, automated YOLOv11n defect verification, and transparent status tracking.
+              </p>
 
-            <div className="flex flex-col sm:flex-row gap-3 pt-1">
-              <Link to={user ? "/report" : "/register"} className="w-full sm:w-auto">
-                <Button size="lg" className="w-full sm:w-auto">
-                  Submit a Civic Report
-                  <ArrowRight className="w-4 h-4" />
-                </Button>
-              </Link>
-              <Link to={user ? portalTarget : "/login"} className="w-full sm:w-auto">
-                <Button variant="secondary" size="lg" className="w-full sm:w-auto">
-                  {user ? "Open Dashboard" : "Municipal Sign In"}
-                </Button>
-              </Link>
+              <div className="flex flex-col sm:flex-row gap-3 pt-1 hero-stagger-2">
+                <Link to={user ? "/report" : "/register"} className="w-full sm:w-auto">
+                  <Button size="lg" className="w-full sm:w-auto">
+                    Submit a Civic Report
+                    <ArrowRight className="w-4 h-4" />
+                  </Button>
+                </Link>
+                <Link to={user ? portalTarget : "/login"} className="w-full sm:w-auto">
+                  <Button variant="secondary" size="lg" className="w-full sm:w-auto">
+                    {user ? "Open Dashboard" : "Municipal Sign In"}
+                  </Button>
+                </Link>
+              </div>
+
+              <div className="pt-4 border-t border-[#E5E5DF] grid grid-cols-3 gap-4 text-xs hero-stagger-3">
+                <div>
+                  <span className="text-[#727873] block">Vision Engine</span>
+                  <span className="font-semibold text-[#202A27] text-sm tabular-nums mt-0.5 block">
+                    {stats ? `${stats.loaded_models.length} YOLOv11n` : "3 YOLOv11n"}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-[#727873] block">Mapping</span>
+                  <span className="font-semibold text-[#202A27] text-sm mt-0.5 block">
+                    OpenStreetMap
+                  </span>
+                </div>
+                <div>
+                  <span className="text-[#727873] block">Triage SLA</span>
+                  <span className="font-semibold text-[#202A27] text-sm mt-0.5 block">
+                    4-Tier Severity
+                  </span>
+                </div>
+              </div>
             </div>
 
-            <div className="pt-4 border-t border-[#E5E5DF] grid grid-cols-3 gap-4 text-xs">
-              <div>
-                <span className="text-[#727873] block">Vision Engine</span>
-                <span className="font-semibold text-[#202A27] text-sm tabular-nums mt-0.5 block">
-                  {stats ? `${stats.loaded_models.length} YOLOv11n` : "3 YOLOv11n"}
-                </span>
-              </div>
-              <div>
-                <span className="text-[#727873] block">Mapping</span>
-                <span className="font-semibold text-[#202A27] text-sm mt-0.5 block">
-                  OpenStreetMap
-                </span>
-              </div>
-              <div>
-                <span className="text-[#727873] block">Triage SLA</span>
-                <span className="font-semibold text-[#202A27] text-sm mt-0.5 block">
-                  4-Tier Severity
-                </span>
-              </div>
+            <div className="lg:col-span-6 hero-stagger-4">
+              <figure className="bg-[#FFFFFF] border border-[#E5E5DF] rounded-lg p-2 shadow-sm">
+                <div className="relative rounded overflow-hidden bg-[#202A27]">
+                  <video
+                    ref={videoRef}
+                    src="/videos/civiclens-hero-reel.mp4"
+                    poster="/images/hero-civic-damage.jpg"
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    className="w-full aspect-[4/3] object-cover block"
+                    aria-label="CivicLens AI multi-issue YOLOv11n detection showcase video"
+                  />
+                </div>
+                <figcaption className="px-2 pt-2.5 pb-1 flex flex-wrap items-center justify-between gap-2 text-xs text-[#727873]">
+                  <span>Automated scan across road damage, waste & water pooling</span>
+                  <div className="inline-flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={toggleVideoPlayback}
+                      aria-label={videoPlaying ? "Pause showcase video" : "Play showcase video"}
+                      className="font-medium text-[#202A27] hover:text-[#53665A] inline-flex items-center gap-1"
+                    >
+                      {videoPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+                      <span>{videoPlaying ? "Pause" : "Play"}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={replayIntro}
+                      className="font-medium text-[#53665A] hover:underline"
+                    >
+                      Replay Intro
+                    </button>
+                  </div>
+                </figcaption>
+              </figure>
             </div>
-          </div>
-
-          <div className="lg:col-span-6">
-            <figure className="bg-[#FFFFFF] border border-[#E5E5DF] rounded-lg p-2">
-              <img
-                src="/images/hero-civic-damage.jpg"
-                alt="Severely degraded asphalt roadway showing structural potholes and surface cracking requiring municipal repair"
-                className="w-full h-64 sm:h-80 lg:h-[390px] object-cover rounded"
-              />
-              <figcaption className="px-2 pt-2.5 pb-1 flex flex-wrap items-center justify-between gap-2 text-xs text-[#727873]">
-                <span>Asphalt structural breakdown & pothole deterioration</span>
-                <span className="font-medium text-[#53665A]">Field Evidence Intake</span>
-              </figcaption>
-            </figure>
           </div>
         </div>
       </section>
