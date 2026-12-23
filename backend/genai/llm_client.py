@@ -52,7 +52,7 @@ class CivicLLMClient:
                 )
             return {
                 "provider": "gemini",
-                "model": settings.llm_model.strip() or "gemini-2.5-flash",
+                "model": settings.llm_model.strip() or "gemini-3.5-flash-lite",
                 "api_key": gemini_key,
                 "base_url": None,
             }
@@ -151,15 +151,31 @@ class CivicLLMClient:
                     temperature=0.2,
                     response_mime_type="application/json" if json_mode else None,
                 )
-                resp = client.models.generate_content(
-                    model=model,
-                    contents="\n\n".join(contents),
-                    config=gen_cfg,
+                pinned = bool(get_settings().llm_model.strip())
+                candidates = (
+                    [model]
+                    if pinned
+                    else [model, "gemini-3.1-flash-lite", "gemini-3.5-flash"]
                 )
-                text = (resp.text or "").strip()
-                if not text:
-                    raise LLMProviderError("Gemini returned an empty response.")
-                return text, provider, model
+                last_exc: Exception | None = None
+                for cand in candidates:
+                    try:
+                        resp = client.models.generate_content(
+                            model=cand,
+                            contents="\n\n".join(contents),
+                            config=gen_cfg,
+                        )
+                        text = (resp.text or "").strip()
+                        if not text:
+                            raise LLMProviderError(f"Gemini model '{cand}' returned an empty response.")
+                        return text, provider, cand
+                    except Exception as exc:
+                        last_exc = exc
+                        msg_low = str(exc).lower()
+                        transient = any(k in msg_low for k in ("503", "unavailable", "429", "resource_exhausted", "high demand"))
+                        if not transient:
+                            raise
+                raise LLMProviderError(f"Gemini API call failed across fallback models: {last_exc}")
             except LLMProviderError:
                 raise
             except Exception as exc:

@@ -1,7 +1,7 @@
 # CivicLens AI — Phase 6 GenAI Assistant Test Report
 
 **Date:** 2026-12-23  
-**Backend Pytest Suite (`pytest -v`):** `11 passed in 66.58s`  
+**Backend Pytest Suite (`pytest -v`):** `12 passed in 78.13s`  
 **Frontend Build (`npm run build`):** `tsc -b && vite build` passed (`0` errors)
 
 ---
@@ -10,22 +10,17 @@
 
 | Verification Area | Status | Observed Output / Evidence |
 |---|---|---|
-| **FAISS RAG Ingestion (`scripts/ingest_knowledge_base.py`)** | Passed | Indexed `5` markdown sources into `19` chunks (`faiss.IndexFlatIP`, `992`-dim normalized local vectors) in `data/rag_index/`. |
-| **Multilingual & Domain Retrieval (`test_faiss_rag_retrieval_and_unavailable_guard`)** | Passed | English (`D40`), Gujarati (`ખાડા`/`ફરિયાદ`), and Hindi (`कचरा`/`पानी रिसाव`) retrieved verified municipal docs; off-topic query (`"chocolate cake"`) returned `[]` (`information_available=False`). |
-| **Authentication & Missing-Key Safety (`test_genai_status_auth_and_missing_key_behavior`)** | Passed | Unauthenticated calls returned `401`; `GET /api/genai/status` exposed zero secrets; unconfigured LLM key returned HTTP `503` instead of fabricating fake prose. |
-| **MongoDB Complaint Tracking & Citizen Privacy (`test_tracking_privacy_multilingual_chat_and_writer`)** | Passed | Citizen A retrieved real DB status (`pending`, `officially_resolved=False`); Citizen B querying Citizen A's complaint ID was blocked (`privacy_blocked=True`, `tracked_complaints=[]`). |
-| **AI Complaint Writer & Chat History (`test_tracking_privacy_multilingual_chat_and_writer`)** | Passed (via `_SpyGroundedLLM` integration test double) | Verified Gujarati (`gu`) and Hindi (`hi`) structured drafting, user-scoped `genai_messages` persistence (`4` messages), and `DELETE /api/genai/history`. |
-| **Live External LLM Provider Call (`GEMINI_API_KEY` / `OPENAI_API_KEY` / `GROQ_API_KEY`)** | **Pending User API Key** | Environment inspection showed all external LLM keys currently `NOT_SET` and local `ollama` not installed. Zero fake responses were returned. |
-| **Responsive UI Check (`/assistant` on `1440×900`, `390×844`, `360×800`)** | Passed | `overflowPx: 0` (both Chat & Writer tabs), `hasChunks: true` (`19 chunks`), live Gujarati prompt switch verified, `errs: []`. |
+| **FAISS RAG Ingestion (`scripts/ingest_knowledge_base.py`)** | Passed (Live) | Indexed `5` markdown sources into `19` chunks using **`gemini-embedding-001`** (`3072`-dim dense vectors in `faiss.IndexFlatIP`) in `data/rag_index/`. |
+| **Multilingual & Domain Retrieval (`test_faiss_rag_retrieval_and_unavailable_guard`)** | Passed (Live) | Real cosine scores: English `D40` (`0.7522`), Gujarati `સ્થિતિ` (`0.7461`), Hindi `कचरा और पानी रिसाव` (`0.7715`), out-of-scope `"chocolate cake"` (`0.4803`, cleanly filtered below `0.60` threshold → `[]`). |
+| **Authentication & Safety Guards (`test_genai_status_auth_and_missing_key_behavior`)** | Passed | Unauthenticated endpoints returned `401`; `GET /api/genai/status` exposed zero secrets; unconfigured LLM fallback returns HTTP `503` without fabricating text. |
+| **Live Gemini Chat, RAG Grounding & Sources (`test_live_gemini_rag_tracking_and_multilingual_writer`)** | Passed (Live) | End-to-end calls via **`gemini-3.5-flash-lite`** (with transient failover to `gemini-3.1-flash-lite` / `gemini-3.5-flash`) returned grounded English answers with `01_road_damage_reporting.md` citations. |
+| **Live Gujarati Complaint Tracking & Citizen Privacy (`test_live_gemini_rag_tracking_and_multilingual_writer`)** | Passed (Live) | Citizen A retrieved real MongoDB complaint status (`pending`, `officially_resolved=False`) in Gujarati; Citizen B querying Citizen A's complaint ID was blocked (`privacy_blocked=True`, `tracked_complaints=[]`). |
+| **Live Hindi AI Complaint Writer (`test_live_gemini_rag_tracking_and_multilingual_writer`)** | Passed (Live) | Converted raw Hindi sanitation complaint into structured JSON (`category="garbage"`, `language="hi"`, non-empty localized `title`). |
+| **Responsive UI Verification (`/assistant` on `1440×900`, `390×844`, `360×800`)** | Passed (Live) | `overflowPx: 0` across Chat and Writer tabs, `19 chunks` FAISS badge, live Gemini response & source citation chips rendered in UI cleanly (`errs: []`). |
 
 ---
 
-## 2. How to Run Live External LLM Verification
+## 2. Security Verification
 
-Configure one real key in `.env` (never commit `.env`):
-
-```env
-GEMINI_API_KEY=your_real_gemini_api_key
-```
-
-Then restart FastAPI and test `/assistant` directly at `http://localhost:5173/assistant`, or query `/api/genai/chat` via `http://127.0.0.1:8000/docs`.
+- `.env` remains git-ignored (`.gitignore` line 14) and holds `GEMINI_API_KEY` and `LLM_PROVIDER=gemini` locally.
+- `/api/genai/status` reports provider readiness and model identifiers without exposing any credential string.

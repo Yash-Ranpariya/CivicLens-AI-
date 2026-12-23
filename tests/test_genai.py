@@ -118,10 +118,7 @@ def test_genai_status_auth_and_missing_key_behavior(client: TestClient) -> None:
     )
 
     # Without any API key in env, returns explicit 503 instead of fabricating fake prose
-    if not any(
-        os.environ.get(k)
-        for k in ("GEMINI_API_KEY", "GOOGLE_API_KEY", "OPENAI_API_KEY", "GROQ_API_KEY", "LLM_API_KEY")
-    ):
+    if not body["llm_configured"]:
         citizen = register_and_login(client, "nokey@civiclens.in")
         headers = {"Authorization": f"Bearer {citizen['access_token']}"}
         resp = client.post(
@@ -235,3 +232,88 @@ def test_tracking_privacy_multilingual_chat_and_writer(client: TestClient) -> No
         assert clr.json()["cleared"] == 4
     finally:
         set_llm_client_for_tests(None)
+
+
+def test_live_gemini_rag_tracking_and_multilingual_writer(client: TestClient) -> None:
+    """Verify real external Gemini API responses when a key is configured in .env."""
+    set_llm_client_for_tests(None)
+    st = client.get("/api/genai/status").json()
+    if not st["llm_configured"]:
+        pytest.skip("Live LLM key not configured in environment.")
+
+    citizen_a = register_and_login(client, "live_a@civiclens.in", full_name="Live Citizen A")
+    citizen_b = register_and_login(client, "live_b@civiclens.in", full_name="Live Citizen B")
+    h_a = {"Authorization": f"Bearer {citizen_a['access_token']}"}
+    h_b = {"Authorization": f"Bearer {citizen_b['access_token']}"}
+
+    created = client.post(
+        "/api/complaints",
+        headers=h_a,
+        json={
+            "title": "Water pipe leak near Kothrud stand",
+            "description": "Continuous pipe leakage flooding footpath.",
+            "category": "water_leakage",
+            "location": {"ward": "Kothrud", "city": "Pune"},
+        },
+    )
+    assert created.status_code == 201
+    cid = created.json()["id"]
+
+    # 1. Live RAG Q&A (English)
+    rag_res = client.post(
+        "/api/genai/chat",
+        headers=h_a,
+        json={"message": "How do I report a pothole D40?", "language": "en"},
+    )
+    assert rag_res.status_code == 200, rag_res.text
+    rag_json = rag_res.json()
+    assert rag_json["provider"] == "gemini"
+    assert rag_json["information_available"] is True
+    assert len(rag_json["sources"]) >= 1
+    assert len(rag_json["answer"]) > 20
+
+    # 2. Live complaint tracking in Gujarati
+    track_res = client.post(
+        "/api/genai/chat",
+        headers=h_a,
+        json={"message": f"મારી ફરિયાદ {cid} ની સ્થિતિ શું છે?", "language": "gu"},
+    )
+    assert track_res.status_code == 200, track_res.text
+    track_json = track_res.json()
+    assert len(track_json["tracked_complaints"]) == 1
+    assert track_json["tracked_complaints"][0]["status"] == "pending"
+
+    # 3. Live privacy enforcement (Citizen B tries Citizen A's complaint ID)
+    priv_res = client.post(
+        "/api/genai/chat",
+        headers=h_b,
+        json={"message": f"Status of {cid}", "language": "en"},
+    )
+    assert priv_res.status_code == 200
+    assert priv_res.json()["privacy_blocked"] is True
+    assert priv_res.json()["tracked_complaints"] == []
+
+    # 4. Live out-of-scope safety check
+    oob_res = client.post(
+        "/api/genai/chat",
+        headers=h_a,
+        json={"message": "What is the recipe for chocolate cake?", "language": "en"},
+    )
+    assert oob_res.status_code == 200
+    assert oob_res.json()["information_available"] is False
+
+    # 5. Live Hindi AI Complaint Writer
+    draft_res = client.post(
+        "/api/genai/draft-complaint",
+        headers=h_a,
+        json={
+            "raw_description": "मेरे घर के पास सड़क पर कचरा पड़ा है और बहुत बदबू आ रही है",
+            "language": "hi",
+            "location_hint": "MG Road",
+        },
+    )
+    assert draft_res.status_code == 200, draft_res.text
+    draft_json = draft_res.json()
+    assert draft_json["category"] == "garbage"
+    assert draft_json["language"] == "hi"
+    assert len(draft_json["title"]) >= 5

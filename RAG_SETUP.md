@@ -24,9 +24,9 @@ Implemented in `backend/genai/rag.py` and runnable via CLI:
 1. **Markdown Section Splitting (`split_markdown_sections`):** Splits documents by `##` section headings to retain semantic context (`section_title`).
 2. **Overlapping Chunking (`chunk_markdown_documents`):** Slices sections exceeding `520` characters with `90`-character overlap and tags each chunk with `chunk_id`, `source_file`, `section_title`, and `chunk_index`.
 3. **Embeddings & FAISS Index (`faiss.IndexFlatIP`):**
-   - When `GEMINI_API_KEY` (`gemini-embedding-001`) or `OPENAI_API_KEY` (`text-embedding-3-small`) is configured and `RAG_EMBEDDING_PROVIDER` allows remote embeddings, dense normalized neural embeddings are indexed in FAISS.
-   - Otherwise (`RAG_EMBEDDING_PROVIDER=auto` offline fallback or `local`), normalized 1–2 gram `TfidfVectorizer` vectors (`stop_words="english"`, `float32`) are indexed into `faiss.IndexFlatIP` (`992`-dim vectors across `19` verified chunks).
-4. **Relevance Thresholding:** Queries scoring below `MIN_SIMILARITY_TFIDF` (`0.08`) or `MIN_SIMILARITY_DENSE` (`0.30`) return `[]` so out-of-scope questions trigger the explicit unavailable-information response rather than hallucinated citations.
+   - When `GEMINI_API_KEY` (`gemini-embedding-001`, `3072`-dim) or `OPENAI_API_KEY` (`text-embedding-3-small`) is configured and `RAG_EMBEDDING_PROVIDER` allows remote embeddings, dense normalized neural embeddings are indexed in FAISS.
+   - Otherwise (`RAG_EMBEDDING_PROVIDER=local` offline fallback), normalized 1–2 gram `TfidfVectorizer` vectors (`stop_words="english"`, `float32`) are indexed into `faiss.IndexFlatIP`.
+4. **Relevance Thresholding:** Queries scoring below `MIN_SIMILARITY_TFIDF` (`0.08`) or `MIN_SIMILARITY_DENSE` (`0.60`) return `[]` so out-of-scope questions trigger the explicit unavailable-information response rather than hallucinated citations.
 
 ### Generated Artifacts (`data/rag_index/`)
 - `index.faiss` — Persisted `faiss.IndexFlatIP` index

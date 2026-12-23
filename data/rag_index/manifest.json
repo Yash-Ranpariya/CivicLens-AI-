@@ -1,6 +1,6 @@
 {
-  "embedding_mode": "local-tfidf-dense-faiss",
-  "vector_dim": 992,
+  "embedding_mode": "gemini-embedding-001",
+  "vector_dim": 3072,
   "source_files": [
     "01_road_damage_reporting.md",
     "02_garbage_and_sanitation_reporting.md",
@@ -9,5 +9,5 @@
     "05_privacy_safety_and_assistant_scope.md"
   ],
   "chunk_count": 19,
-  "built_at": "2026-12-23T13:46:07.950037+00:00"
+  "built_at": "2026-12-23T14:01:30.036605+00:00"
 }
