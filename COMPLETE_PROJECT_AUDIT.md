@@ -15,7 +15,7 @@
 | **Frontend Build & Typecheck (`tsc -b && vite build`)** | **Passed (`0` errors, `0` chunk warnings)** | Initial bundle **`236.92 kB`** (`74.94 kB` gzip), down from `884.25 kB` |
 | **Frontend Dependency Audit (`npm audit --omit=dev`)** | **`0` vulnerabilities** | Upgraded `react-router-dom` & `react-router` to `7.18.8` |
 | **Mobile & Desktop UI (`8` Viewports)** | **`96 / 96` checks passed** | `0` console/page errors, `0` overflows, `0` broken images, `0` tiny buttons (`320×720`..`1440×900`) |
-| **AI/ML Fresh Model Evaluations** | **3/3 load & infer cleanly** | Water `0.8683`, Pothole `0.5091`, Garbage `0.1914` mAP@50 + mandatory UI confirmation safeguard |
+| **AI/ML Fresh Model Evaluations** | **3/3 load & infer cleanly** | Water **`0.8885`** *(YOLO11s v2)*, Pothole `0.5091`, Garbage `0.1914` mAP@50 + mandatory UI confirmation safeguard |
 | **Priority Engine** | **PARTIAL (`rule_based_fallback`)** | Audited `data/processed/complaints/train.csv`: no ground-truth priority column; heuristic rules preserved honestly |
 | **GenAI & FAISS RAG (Live Gemini)** | **PASS** | Live Gujarati chat & complaint draft submitted end-to-end (`draft_submitted_to_complaints: true`) |
 | **Multi-Worker Uvicorn (`--workers 2`)** | **PASS** | `/health` OK + unreachable Redis `fail_open` cleanly returned `[401 x 6]` |

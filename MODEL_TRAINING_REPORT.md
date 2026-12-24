@@ -23,7 +23,7 @@
 |---|---|---|---|---:|---|---:|
 | **A. Pothole / Road Damage** | [configs/train_pothole.yaml](configs/train_pothole.yaml) | `road_damage` (RDD2022, `4` classes) | `yolo11n.pt` | `12 / 12` | [models/pothole/best.pt](models/pothole/best.pt) | `5,505,946` B |
 | **B. Garbage Detection** | [configs/train_garbage.yaml](configs/train_garbage.yaml) | `garbage_fixed` (TACO fixed, `10` classes) | `yolo11n.pt` | `46 / 50` *(early stopped, `patience=10`)* | [models/garbage/best.pt](models/garbage/best.pt) | `5,483,354` B |
-| **C. Water Leakage Detection** | [configs/train_water_leakage.yaml](configs/train_water_leakage.yaml) | `water_leakage` (Roboflow v1, `1` class) | `yolo11n.pt` | `25 / 25` | [models/water_leakage/best.pt](models/water_leakage/best.pt) | `5,505,306` B |
+| **C. Water Leakage Detection** | [configs/train_water_leakage.yaml](configs/train_water_leakage.yaml) *(upgraded v2)* | `water_leakage` (Roboflow v1, `1` class) | `yolo11s.pt` *(v1 `yolo11n` backed up)* | `45 / 45` *(v2 promoted)* | [models/water_leakage/best.pt](models/water_leakage/best.pt) | `19,176,666` B |
 
 ---
 
@@ -55,9 +55,14 @@
 ## 5. Model C — Water Leakage Detection (`water_leakage`)
 
 - **Dataset Splits (`data/processed/water_leakage/data.yaml`):** `2,487` train (`4,485` boxes) / `491` val (`925` boxes) / `457` test (`884` boxes), `1` class (`'0'`).
-- **Hyperparameters:** `imgsz=640`, `batch=8`, `amp=True`, `epochs=25`, `patience=6`, `mosaic=1.0`, `mixup=0.0`, `degrees=5.0`, `scale=0.5`, `close_mosaic=5`, `seed=42`. *(Note: an initial run with `mixup=0.1` hit a Windows numpy `ArrayMemoryError` when `C:\` had `0.38 GB` free; cleaning redundant checkpoints and setting `mixup=0.0`, `batch=8` resolved it cleanly.)*
-- **Loss & Metric Progression (`models/water_leakage/results.csv`):**
-  - Epoch 1: `train/box=1.1366`, `train/cls=2.1879`, `val/box=1.6221`, `val/cls=2.0633`, `val mAP@50=0.4419`, `val mAP@50-95=0.2598`
-  - Epoch 13: `train/box=0.8453`, `train/cls=0.9682`, `val/box=0.9401`, `val/cls=0.8956`, `val mAP@50=0.7850`, `val mAP@50-95=0.5848`
-  - Epoch 25 *(best)*: `train/box=0.6445`, `train/cls=0.6341`, `val/box=0.7044`, `val/cls=0.6126`, `val mAP@50=0.8531`, `val mAP@50-95=0.7030`
+- **v1 Baseline (`yolo11n`, 25 epochs, backed up to `models/water_leakage/best_yolo11n_v1_backup.pt`):** `val mAP@50=0.8531`, `test P=0.9149`, `R=0.7873`, `F1=0.8464`, `mAP@50=0.8683`, `mAP@50-95=0.7158`.
+- **v2 Upgraded Production Weights (`yolo11s`, 45 epochs, promoted to `models/water_leakage/best.pt`):** `imgsz=640`, `batch=6`, `amp=True`, `epochs=45`, `patience=10`, `optimizer=AdamW`, `lr0=0.0012`, `cos_lr=True`, `mosaic=1.0`, `copy_paste=0.15`, `erasing=0.2`, `degrees=5.0`, `scale=0.5`, `close_mosaic=8`, `seed=42`.
+- **v2 Validation & Test Improvement:** `val mAP@50=0.8815`, `val mAP@50-95=0.7469`; held-out **`test P=0.9570` (`+4.21%`)**, **`R=0.8100` (`+2.27%`)**, **`F1=0.8774` (`+3.10%`)**, **`mAP@50=0.8885` (`+0.0202`)**, **`mAP@50-95=0.7656` (`+0.0498`)**.
 - **Charts:** [training_loss_curves.png](models/water_leakage/training_loss_curves.png), [validation_metrics_curves.png](models/water_leakage/validation_metrics_curves.png), [results.png](models/water_leakage/results.png).
+
+---
+
+## 6. Iterative Re-Training Experiments (Garbage & Pothole — Kept Best Baselines)
+
+- **Garbage (`YOLO11s`, 36 epochs, `erasing=0.0`, `copy_paste=0.2`):** Precision rose from `0.2287` → `0.2588` and F1 rose `0.2435` → `0.2526`, while test `mAP@50` plateaued at `0.1882` vs baseline `0.1914` (`43.6%` micro-boxes `<0.25%` area). Baseline `models/garbage/best.pt` (`0.1914`) preserved.
+- **Pothole (`YOLO11n` low-LR non-mosaic polish):** Re-training from `best.pt` resets optimizer EMA states (`EP3 test mAP@50 = 0.5040` vs Epoch-12 baseline `0.5091`). Baseline `models/pothole/best.pt` (`0.5091`) preserved; multi-hour `YOLO11s` full re-training on `21,634` RDD2022 images should use [notebooks/CivicLens_Colab_Training.ipynb](notebooks/CivicLens_Colab_Training.ipynb).

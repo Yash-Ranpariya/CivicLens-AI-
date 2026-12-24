@@ -14,8 +14,8 @@
 | **Pothole / Road Damage** (`4` classes) | **`test`** | `4,233` | `6,199` | **`0.5654`** | **`0.4895`** | **`0.5247`** | **`0.5091`** | **`0.2512`** | `4.6 ms/img` |
 | **Garbage Detection** (`10` classes) | `val` | `224` | `734` | `0.2870` | `0.3000` | `0.2934` | `0.2498` | `0.1617` | ~`5.8 ms/img` |
 | **Garbage Detection** (`10` classes) | **`test`** | `225` | `758` | **`0.2428`** | **`0.2513`** | **`0.2470`** | **`0.1930`** | **`0.1207`** | `6.0 ms/img` |
-| **Water Leakage** (`1` class `'0'`) | `val` | `491` | `925` | `0.9139` | `0.7578` | `0.8286` | `0.8532` | `0.7038` | ~`4.7 ms/img` |
-| **Water Leakage** (`1` class `'0'`) | **`test`** | `457` | `884` | **`0.9149`** | **`0.7873`** | **`0.8464`** | **`0.8683`** | **`0.7158`** | `4.8 ms/img` |
+| **Water Leakage (`YOLO11s` v2)** (`1` class `'0'`) | `val` | `491` | `925` | `0.9322` | `0.7877` | `0.8539` | `0.8815` | `0.7469` | ~`9.9 ms/img` |
+| **Water Leakage (`YOLO11s` v2)** (`1` class `'0'`) | **`test`** | `457` | `884` | **`0.9570`** | **`0.8100`** | **`0.8774`** | **`0.8885`** | **`0.7656`** | `9.9 ms/img` |
 
 ---
 
@@ -57,15 +57,15 @@
 
 ---
 
-## 4. Model C — Water Leakage (`models/water_leakage/best.pt`)
+## 4. Model C — Water Leakage (`models/water_leakage/best.pt`, Upgraded `YOLO11s` v2)
 
 ### Held-Out Test Split (`457` images, `884` instances)
-| Class | Description | Precision | Recall | F1 Score | mAP@50 | mAP@50-95 |
-|---|---|---:|---:|---:|---:|---:|
-| `'0'` | Water Leakage / Spill | **`0.9149`** | **`0.7873`** | **`0.8464`** | **`0.8683`** | **`0.7158`** |
+| Model Variant | Precision | Recall | F1 Score | mAP@50 | mAP@50-95 |
+|---|---:|---:|---:|---:|---:|
+| v1 `YOLO11n` (25 epochs, backed up) | `0.9149` | `0.7873` | `0.8464` | `0.8683` | `0.7158` |
+| **v2 `YOLO11s` (45 epochs, active `best.pt`)** | **`0.9570`** | **`0.8100`** | **`0.8774`** | **`0.8885`** | **`0.7656`** |
 
-- **Confusion Matrix (`test`):** `852` true positive detections (`96.4%` of matched detections vs `32` missed instances in `test`), `21,249` low-threshold candidate background entries (see [test_confusion_matrix_normalized.png](models/water_leakage/test_confusion_matrix_normalized.png)).
-- **Artifacts:** [test_per_class_metrics.png](models/water_leakage/test_per_class_metrics.png), [test_confusion_matrix_normalized.png](models/water_leakage/test_confusion_matrix_normalized.png), [test_BoxPR_curve.png](models/water_leakage/test_BoxPR_curve.png), [evaluation_test.json](models/water_leakage/evaluation_test.json).
+- **Artifacts:** [test_confusion_matrix_normalized.png](models/water_leakage/test_confusion_matrix_normalized.png), [test_BoxPR_curve.png](models/water_leakage/test_BoxPR_curve.png), [test_BoxF1_curve.png](models/water_leakage/test_BoxF1_curve.png), [evaluation_test.json](models/water_leakage/evaluation_test.json).
 
 ---
 
