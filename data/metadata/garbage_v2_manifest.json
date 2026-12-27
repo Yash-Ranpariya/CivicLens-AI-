@@ -1,0 +1,37 @@
+{
+  "created_at_utc": "2026-12-24T15:53:12Z",
+  "source_dataset": "data\\processed\\garbage_fixed",
+  "physical_storage": "D:\\civiclens_datasets\\garbage_v2",
+  "workspace_junction": "data\\processed\\garbage_v2",
+  "actions": [],
+  "summary": {
+    "train_base_unique_after_dedup": 1049,
+    "train_dedup_dropped": [
+      "data\\processed\\garbage_fixed\\train\\images\\batch_6_000047_id1131.jpg",
+      "data\\processed\\garbage_fixed\\train\\images\\batch_7_000000_id1173.jpg"
+    ],
+    "train_tiles_added": 2321,
+    "train_minority_aug_added": 444,
+    "train_total_images": 3814,
+    "val_images": 224,
+    "val_boxes": 734,
+    "test_verbatim": {
+      "images": 225,
+      "labels": 225,
+      "sha256_verified": 225
+    },
+    "train_effective_boxes_per_class": {
+      "plastic_bag_wrapper": 1443,
+      "plastic_bottle": 915,
+      "plastic_container_utensil": 1190,
+      "cap_lid_tab": 1157,
+      "metal_can": 990,
+      "paper_cardboard": 918,
+      "glass": 613,
+      "styrofoam_foam": 377,
+      "cigarette": 1346,
+      "other_litter": 1208
+    },
+    "max_min_box_ratio": 3.83
+  }
+}

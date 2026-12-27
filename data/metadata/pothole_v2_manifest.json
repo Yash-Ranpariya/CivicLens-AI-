@@ -1,0 +1,94 @@
+{
+  "created_at_utc": "2026-12-24T16:17:11Z",
+  "source_dataset": "data\\processed\\road_damage",
+  "physical_storage": "D:\\civiclens_datasets\\pothole_v2",
+  "workspace_junction": "data\\processed\\pothole_v2",
+  "summary": {
+    "train_positives_kept": 14533,
+    "train_empty_kept": 1976,
+    "train_empty_pct": 10.51,
+    "train_d40_augmented_added": 2299,
+    "train_total_images": 18808,
+    "dropped_cross_split_leak_train": 132,
+    "dropped_blurry_lt30_train": 127,
+    "dropped_intra_train_burst_dhash_le2": 200,
+    "dropped_excess_or_glare_empties_train": 4666,
+    "duplicate_same_class_boxes_removed": [
+      {
+        "file": "China_Drone_China_Drone_000599.jpg",
+        "class_id": 1,
+        "iou": 0.938
+      },
+      {
+        "file": "Japan_Japan_007903.jpg",
+        "class_id": 3,
+        "iou": 0.865
+      },
+      {
+        "file": "United_States_United_States_003216.jpg",
+        "class_id": 1,
+        "iou": 0.859
+      }
+    ],
+    "sliver_boxes_stabilized_count": 5,
+    "val_images": 4356,
+    "val_boxes": 6403,
+    "test_verbatim": {
+      "images": 4233,
+      "labels": 4233,
+      "sha256_verified": 4233
+    },
+    "train_class_box_counts": {
+      "D00": 12756,
+      "D10": 7265,
+      "D20": 8528,
+      "D40": 8442
+    },
+    "max_min_box_ratio": 1.76,
+    "examples_dropped_cross_leak": [
+      "data\\processed\\road_damage\\train\\images\\China_Drone_China_Drone_000095.jpg",
+      "data\\processed\\road_damage\\train\\images\\China_Drone_China_Drone_000107.jpg",
+      "data\\processed\\road_damage\\train\\images\\China_Drone_China_Drone_000495.jpg",
+      "data\\processed\\road_damage\\train\\images\\China_Drone_China_Drone_000514.jpg",
+      "data\\processed\\road_damage\\train\\images\\China_Drone_China_Drone_000521.jpg",
+      "data\\processed\\road_damage\\train\\images\\China_Drone_China_Drone_000537.jpg",
+      "data\\processed\\road_damage\\train\\images\\China_Drone_China_Drone_000546.jpg",
+      "data\\processed\\road_damage\\train\\images\\China_Drone_China_Drone_000761.jpg",
+      "data\\processed\\road_damage\\train\\images\\China_Drone_China_Drone_000966.jpg",
+      "data\\processed\\road_damage\\train\\images\\China_Drone_China_Drone_000969.jpg"
+    ],
+    "examples_dropped_blur": [
+      "data\\processed\\road_damage\\train\\images\\China_Drone_China_Drone_000029.jpg",
+      "data\\processed\\road_damage\\train\\images\\China_Drone_China_Drone_000049.jpg",
+      "data\\processed\\road_damage\\train\\images\\China_Drone_China_Drone_000050.jpg",
+      "data\\processed\\road_damage\\train\\images\\China_Drone_China_Drone_000059.jpg",
+      "data\\processed\\road_damage\\train\\images\\China_Drone_China_Drone_000110.jpg",
+      "data\\processed\\road_damage\\train\\images\\China_Drone_China_Drone_000113.jpg",
+      "data\\processed\\road_damage\\train\\images\\China_Drone_China_Drone_000182.jpg",
+      "data\\processed\\road_damage\\train\\images\\China_Drone_China_Drone_000185.jpg",
+      "data\\processed\\road_damage\\train\\images\\China_Drone_China_Drone_000360.jpg",
+      "data\\processed\\road_damage\\train\\images\\China_Drone_China_Drone_000392.jpg"
+    ],
+    "examples_dropped_intra_dup": [
+      "data\\processed\\road_damage\\train\\images\\India_India_003535.jpg",
+      "data\\processed\\road_damage\\train\\images\\India_India_007713.jpg",
+      "data\\processed\\road_damage\\train\\images\\India_India_008762.jpg",
+      "data\\processed\\road_damage\\train\\images\\India_India_008301.jpg",
+      "data\\processed\\road_damage\\train\\images\\India_India_004331.jpg",
+      "data\\processed\\road_damage\\train\\images\\India_India_007735.jpg",
+      "data\\processed\\road_damage\\train\\images\\India_India_007204.jpg",
+      "data\\processed\\road_damage\\train\\images\\Japan_Japan_006439.jpg",
+      "data\\processed\\road_damage\\train\\images\\India_India_002903.jpg",
+      "data\\processed\\road_damage\\train\\images\\India_India_008244.jpg"
+    ],
+    "extra_train_val_dhash4_pruned": [
+      "China_Drone_China_Drone_000715.jpg",
+      "China_Drone_China_Drone_001523.jpg",
+      "China_Drone_China_Drone_002315.jpg",
+      "India_India_007670.jpg",
+      "India_India_008285.jpg",
+      "India_India_008285__d40aug.jpg",
+      "India_India_009415__d40aug.jpg"
+    ]
+  }
+}

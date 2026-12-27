@@ -21,8 +21,8 @@
 
 | Model Task | Config | Dataset Key | Base Weights | Epochs Completed / Configured | Best Weights (`best.pt`) | Size |
 |---|---|---|---|---:|---|---:|
-| **A. Pothole / Road Damage** | [configs/train_pothole.yaml](configs/train_pothole.yaml) | `road_damage` (RDD2022, `4` classes) | `yolo11n.pt` | `12 / 12` | [models/pothole/best.pt](models/pothole/best.pt) | `5,505,946` B |
-| **B. Garbage Detection** | [configs/train_garbage.yaml](configs/train_garbage.yaml) | `garbage_fixed` (TACO fixed, `10` classes) | `yolo11n.pt` | `46 / 50` *(early stopped, `patience=10`)* | [models/garbage/best.pt](models/garbage/best.pt) | `5,483,354` B |
+| **A. Pothole / Road Damage** | [configs/train_pothole.yaml](configs/train_pothole.yaml) | `road_damage` (RDD2022, `4` classes; `pothole_v2` ready) | `yolo11n.pt` | `12 / 12` | [models/pothole/best.pt](models/pothole/best.pt) | `5,505,946` B |
+| **B. Garbage Detection** | [scripts/train_v2_models.py](scripts/train_v2_models.py) *(v2 promoted)* | `garbage_v2` (TACO cleaned + tiled, `10` classes) | `yolo11s.pt` *(v1 `yolo11n` backed up)* | `30 / 30` *(v2 promoted)* | [models/garbage/best.pt](models/garbage/best.pt) | `19,152,794` B |
 | **C. Water Leakage Detection** | [configs/train_water_leakage.yaml](configs/train_water_leakage.yaml) *(upgraded v2)* | `water_leakage` (Roboflow v1, `1` class) | `yolo11s.pt` *(v1 `yolo11n` backed up)* | `45 / 45` *(v2 promoted)* | [models/water_leakage/best.pt](models/water_leakage/best.pt) | `19,176,666` B |
 
 ---
@@ -39,16 +39,19 @@
 
 ---
 
-## 4. Model B — Garbage Detection (`garbage`)
+## 4. Model B — Garbage Detection (`garbage`, Upgraded `YOLO11s` on `garbage_v2`)
 
-- **Dataset Splits (`data/processed/garbage_fixed/data_oversampled.yaml`):** `1,051` base train images (`1,202` oversampled train entries, `3,292` base boxes) / `224` val (`734` boxes) / `225` test (`758` boxes) across `10` consolidated waste classes.
-- **Hyperparameters:** `imgsz=640`, `batch=12`, `amp=True`, `epochs=50`, `patience=10`, `mosaic=1.0`, `mixup=0.15`, `degrees=10.0`, `scale=0.5`, `close_mosaic=10`, `seed=42`.
-- **Training Progression (`models/garbage/results.csv`):**
-  - Epoch 1: `train/box=1.6776`, `train/cls=5.4756`, `val/box=1.5428`, `val/cls=5.6229`, `val mAP@50=0.0602`, `val mAP@50-95=0.0380`
-  - Epoch 25: `train/box=1.4062`, `train/cls=1.9254`, `val/box=1.6204`, `val/cls=2.3059`, `val mAP@50=0.2391`, `val mAP@50-95=0.1448`
-  - Epoch 36 *(best)*: `train/box=1.3563`, `train/cls=1.6503`, `val/box=1.5221`, `val/cls=2.2355`, `val mAP@50=0.2512`, `val mAP@50-95=0.1626`
-  - Epoch 46 *(early stopped)*: `train/box=1.1385`, `train/cls=1.1228`, `val/box=1.5329`, `val/cls=2.2472`, `val mAP@50=0.2446`, `val mAP@50-95=0.1582`
-- **Charts:** [training_loss_curves.png](models/garbage/training_loss_curves.png), [validation_metrics_curves.png](models/garbage/validation_metrics_curves.png), [results.png](models/garbage/results.png).
+- **v1 Baseline (`garbage_fixed`, `yolo11n.pt`, 46/50 epochs, backed up to `models/garbage/best_v1_yolo11n_backup.pt`):** `val mAP@50=0.2512`, held-out `test P=0.2287`, `R=0.2602`, `F1=0.2435`, `mAP@50=0.1914`, `mAP@50-95=0.1193`.
+- **v2 Upgraded Production Weights (`garbage_v2`, `yolo11s.pt`, 30/30 epochs, promoted to `models/garbage/best.pt`):**
+  - **Dataset Splits (`data/processed/garbage_v2/data.yaml`):** `3,814` train images (`10,157` boxes including `2×2` tiling and minority flips) / `224` val (`734` boxes) / `225` untouched `SHA256`-identical `test` (`758` boxes) across `10` waste classes.
+  - **Hyperparameters ([scripts/train_v2_models.py](scripts/train_v2_models.py)):** `imgsz=640`, `batch=6`, `amp=True`, `epochs=30`, `patience=8`, `optimizer=AdamW`, `lr0=0.0012`, `cos_lr=True`, `mosaic=0.8`, `copy_paste=0.2`, `erasing=0.0`, `degrees=8.0`, `scale=0.5`, `close_mosaic=6`, `seed=42`.
+  - **Training Progression (`models/garbage/results.csv`):**
+    - Epoch 1: `train/box=1.5522`, `train/cls=3.1698`, `val/box=1.7767`, `val/cls=4.2243`, `val mAP@50=0.0499`, `val mAP@50-95=0.0280`
+    - Epoch 15: `train/box=1.2834`, `train/cls=2.0617`, `val/box=1.5583`, `val/cls=2.3328`, `val mAP@50=0.2128`, `val mAP@50-95=0.1359`
+    - Epoch 28 *(peak val mAP@50)*: `train/box=1.0708`, `train/cls=1.3847`, `val/box=1.4678`, `val/cls=2.0997`, `val mAP@50=0.2716`, `val mAP@50-95=0.1739`
+    - Epoch 30: `train/box=1.0638`, `train/cls=1.3650`, `val/box=1.4695`, `val/cls=2.1094`, `val mAP@50=0.2709`, `val mAP@50-95=0.1737`
+  - **Held-Out Test Improvement (`225` identical `test` images):** **`P=0.2799` (`+0.0512`)**, **`R=0.2911` (`+0.0309`)**, **`F1=0.2854` (`+0.0419`)**, **`mAP@50=0.2272` (`+0.0358`, `+18.7%` relative)**, **`mAP@50-95=0.1477` (`+0.0284`)**.
+- **Charts:** [results.png](models/garbage/results.png), [BoxF1_curve.png](models/garbage/BoxF1_curve.png), [BoxPR_curve.png](models/garbage/BoxPR_curve.png), [test_BoxPR_curve.png](models/garbage/test_BoxPR_curve.png).
 
 ---
 
@@ -62,7 +65,7 @@
 
 ---
 
-## 6. Iterative Re-Training Experiments (Garbage & Pothole — Kept Best Baselines)
+## 6. Iterative & v2 Dataset Training Status
 
-- **Garbage (`YOLO11s`, 36 epochs, `erasing=0.0`, `copy_paste=0.2`):** Precision rose from `0.2287` → `0.2588` and F1 rose `0.2435` → `0.2526`, while test `mAP@50` plateaued at `0.1882` vs baseline `0.1914` (`43.6%` micro-boxes `<0.25%` area). Baseline `models/garbage/best.pt` (`0.1914`) preserved.
-- **Pothole (`YOLO11n` low-LR non-mosaic polish):** Re-training from `best.pt` resets optimizer EMA states (`EP3 test mAP@50 = 0.5040` vs Epoch-12 baseline `0.5091`). Baseline `models/pothole/best.pt` (`0.5091`) preserved; multi-hour `YOLO11s` full re-training on `21,634` RDD2022 images should use [notebooks/CivicLens_Colab_Training.ipynb](notebooks/CivicLens_Colab_Training.ipynb).
+- **Garbage (`garbage_v2` `YOLO11s`, 30 epochs — PROMOTED):** Tiling + EXIF normalization + minority augmentation in `garbage_v2` lifted held-out test `mAP@50` from `0.1914` → **`0.2272`** (`+18.7%` relative), Precision `0.2287` → **`0.2799`**, Recall `0.2602` → **`0.2911`**. Earlier `garbage_fixed` (`v1`) `YOLO11s` trials (`0.1417` and `0.1882`) were skipped/replaced cleanly once `garbage_v2` beat the baseline.
+- **Pothole (`pothole_v2` — DATASET VALIDATED, TRAINING DEFERRED ON HOST COMMIT LIMIT):** `data/processed/pothole_v2` (`18,801` train / `4,356` val / `4,233` untouched test) is validated with `0` leaks and `0` corrupt labels. Full GPU fine-tuning on this host requires freeing `~2–4 GB` of `C:` disk space (`0.09 GB` currently free, blocking pagefile expansion beyond `27.98 GB` commit) and background app memory (`~4.67 GB` idle commit available); baseline `models/pothole/best.pt` (`0.5091` test `mAP@50`) remains preserved and active. For cloud/unconstrained GPU training, use [notebooks/CivicLens_Colab_Training.ipynb](notebooks/CivicLens_Colab_Training.ipynb).

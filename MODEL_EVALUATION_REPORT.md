@@ -12,8 +12,8 @@
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
 | **Pothole / Road Damage** (`4` classes) | `val` | `4,356` | `6,403` | `0.5433` | `0.4752` | `0.5070` | `0.4886` | `0.2360` | ~`2.9 ms/img` |
 | **Pothole / Road Damage** (`4` classes) | **`test`** | `4,233` | `6,199` | **`0.5654`** | **`0.4895`** | **`0.5247`** | **`0.5091`** | **`0.2512`** | `4.6 ms/img` |
-| **Garbage Detection** (`10` classes) | `val` | `224` | `734` | `0.2870` | `0.3000` | `0.2934` | `0.2498` | `0.1617` | ~`5.8 ms/img` |
-| **Garbage Detection** (`10` classes) | **`test`** | `225` | `758` | **`0.2428`** | **`0.2513`** | **`0.2470`** | **`0.1930`** | **`0.1207`** | `6.0 ms/img` |
+| **Garbage Detection (`YOLO11s` `v2`)** (`10` classes) | `val` | `224` | `734` | `0.3780` | `0.2804` | `0.3219` | `0.2716` | `0.1739` | ~`9 ms/img` |
+| **Garbage Detection (`YOLO11s` `v2`)** (`10` classes) | **`test`** | `225` | `758` | **`0.2799`** | **`0.2911`** | **`0.2854`** | **`0.2272`** | **`0.1477`** | ~`9 ms/img` |
 | **Water Leakage (`YOLO11s` v2)** (`1` class `'0'`) | `val` | `491` | `925` | `0.9322` | `0.7877` | `0.8539` | `0.8815` | `0.7469` | ~`9.9 ms/img` |
 | **Water Leakage (`YOLO11s` v2)** (`1` class `'0'`) | **`test`** | `457` | `884` | **`0.9570`** | **`0.8100`** | **`0.8774`** | **`0.8885`** | **`0.7656`** | `9.9 ms/img` |
 
@@ -33,27 +33,26 @@
 
 ---
 
-## 3. Model B — Garbage Detection (`models/garbage/best.pt`)
+## 3. Model B — Garbage Detection (`models/garbage/best.pt`, Upgraded `YOLO11s` `v2`)
 
-### Held-Out Test Split Per-Class Breakdown (`225` images, `758` instances)
-| Class ID | Class Name | Precision | Recall | F1 Score | mAP@50 | mAP@50-95 |
-|---:|---|---:|---:|---:|---:|---:|
-| `0` | `plastic_bag_wrapper` | `0.3804` | `0.3873` | `0.3838` | `0.3012` | `0.1864` |
-| `1` | `plastic_bottle` | `0.3688` | `0.5294` | `0.4347` | `0.4768` | `0.3158` |
-| `2` | `plastic_container_utensil` | `0.2977` | `0.1735` | `0.2192` | `0.1665` | `0.1041` |
-| `3` | `cap_lid_tab` | `0.3196` | `0.3014` | `0.3102` | `0.2470` | `0.1371` |
-| `4` | `metal_can` | `0.3572` | `0.4464` | `0.3968` | `0.2908` | `0.1828` |
-| `5` | `paper_cardboard` | `0.2616` | `0.4211` | `0.3227` | `0.2863` | `0.1853` |
-| `6` | `glass` | `0.0000` | `0.0000` | `0.0000` | `0.0015` | `0.0004` |
-| `7` | `styrofoam_foam` | `0.1862` | `0.1429` | `0.1617` | `0.0825` | `0.0524` |
-| `8` | `cigarette` | `0.1107` | `0.0294` | `0.0465` | `0.0223` | `0.0082` |
-| `9` | `other_litter` | `0.1459` | `0.0814` | `0.1045` | `0.0545` | `0.0341` |
+### Held-Out Test Split Per-Class Breakdown (`225` untouched `garbage_v2` test images, `758` instances)
+| Class ID | Class Name | Precision | Recall | F1 Score | mAP@50 | mAP@50-95 | `v1` -> `v2` mAP@50 |
+|---:|---|---:|---:|---:|---:|---:|---:|
+| `0` | `plastic_bag_wrapper` | `0.3905` | `0.4648` | `0.4244` | `0.3502` | `0.2122` | `+0.0480` |
+| `1` | `plastic_bottle` | `0.4386` | `0.6275` | `0.5163` | `0.5266` | `0.3450` | `+0.0505` |
+| `2` | `plastic_container_utensil` | `0.2716` | `0.2245` | `0.2458` | `0.1451` | `0.0906` | `-0.0209` |
+| `3` | `cap_lid_tab` | `0.4663` | `0.3425` | `0.3949` | `0.2971` | `0.1950` | `+0.0497` |
+| `4` | `metal_can` | `0.4109` | `0.4643` | `0.4360` | `0.3930` | `0.2786` | `+0.1172` |
+| `5` | `paper_cardboard` | `0.2733` | `0.3613` | `0.3112` | `0.2897` | `0.1894` | `+0.0030` |
+| `6` | `glass` | `0.0000` | `0.0000` | `0.0000` | `0.0113` | `0.0049` | `+0.0098` |
+| `7` | `styrofoam_foam` | `0.1973` | `0.2381` | `0.2158` | `0.1505` | `0.1068` | `+0.0689` |
+| `8` | `cigarette` | `0.1679` | `0.0490` | `0.0759` | `0.0355` | `0.0132` | `+0.0132` |
+| `9` | `other_litter` | `0.1832` | `0.1395` | `0.1584` | `0.0731` | `0.0410` | `+0.0186` |
 
 - **Key Diagnostic Findings:**
-  - Common macro objects (`plastic_bottle` `mAP50=0.4768`, `plastic_bag_wrapper` `0.3012`, `metal_can` `0.2908`, `paper_cardboard` `0.2863`) detect reliably given only `1,051` training images.
-  - `glass` scored near-zero on `test` (`0.0015`) because `53` `Broken glass` shard boxes in `test` came from a single image (`1` image with `53` tiny shards) while `val` also had mostly clustered broken glass (`val` `glass mAP50=0.0152`).
-  - `cigarette` (`mAP50=0.0223`) suffers at `imgsz=640` because tiny cigarette butts (`~10–25 px` in `3000×4000` photos) shrink below `3–5 px` after downscaling. Higher resolution (`imgsz=960`/`1280`) or `YOLO11s`/`m` on Colab GPU is recommended for tiny litter.
-- **Artifacts:** [test_per_class_metrics.png](models/garbage/test_per_class_metrics.png), [test_confusion_matrix_normalized.png](models/garbage/test_confusion_matrix_normalized.png), [test_BoxPR_curve.png](models/garbage/test_BoxPR_curve.png), [evaluation_test.json](models/garbage/evaluation_test.json).
+  - `9` out of `10` classes improved `mAP@50` on the identical held-out test split, led by `metal_can` (`+0.1172` to `0.3930`), `styrofoam_foam` (`+0.0689` to `0.1505`), `plastic_bottle` (`+0.0505` to `0.5266`), `cap_lid_tab` (`+0.0497` to `0.2971`), and `plastic_bag_wrapper` (`+0.0480` to `0.3502`).
+  - `glass` (`mAP@50=0.0113`) and `cigarette` (`0.0355`) remain bottlenecked by tiny broken-glass shards (`53` instances in a single test image) and micro cigarette butts, so mandatory UI confirmation remains enabled for garbage predictions.
+- **Artifacts:** [results.png](models/garbage/results.png), [test_confusion_matrix_normalized.png](models/garbage/test_confusion_matrix_normalized.png), [test_BoxPR_curve.png](models/garbage/test_BoxPR_curve.png), [evaluation_test.json](models/garbage/evaluation_test.json).
 
 ---
 

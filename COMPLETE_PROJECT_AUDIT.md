@@ -11,11 +11,11 @@
 | Audit Domain | Outcome | Verified Post-Phase 8 Evidence |
 |---|---|---|
 | **Original Requirements Coverage** | **18 PASS · 2 PARTIAL · 0 FAIL** | Distributed Redis rate limiting & frontend perf resolved; see [PRODUCTION_READINESS_REPORT.md](PRODUCTION_READINESS_REPORT.md) |
-| **Automated Test Suite (`pytest -v`)** | **`15 passed, 0 failed`** (`106.04s`) | `test_ai.py`, `test_auth.py`, `test_complaints.py`, `test_genai.py`, `test_security_ratelimit.py` |
+| **Automated Test Suite (`pytest -v`)** | **`15 passed, 0 failed`** (`144.21s`) | `test_ai.py`, `test_auth.py`, `test_complaints.py`, `test_genai.py`, `test_security_ratelimit.py` *(verified with `garbage_v2` promoted weights)* |
 | **Frontend Build & Typecheck (`tsc -b && vite build`)** | **Passed (`0` errors, `0` chunk warnings)** | Initial bundle **`236.92 kB`** (`74.94 kB` gzip), down from `884.25 kB` |
 | **Frontend Dependency Audit (`npm audit --omit=dev`)** | **`0` vulnerabilities** | Upgraded `react-router-dom` & `react-router` to `7.18.8` |
 | **Mobile & Desktop UI (`8` Viewports)** | **`96 / 96` checks passed** | `0` console/page errors, `0` overflows, `0` broken images, `0` tiny buttons (`320×720`..`1440×900`) |
-| **AI/ML Fresh Model Evaluations** | **3/3 load & infer cleanly** | Water **`0.8885`** *(YOLO11s v2)*, Pothole `0.5091`, Garbage `0.1914` mAP@50 + mandatory UI confirmation safeguard |
+| **AI/ML Fresh Model Evaluations** | **3/3 load & infer cleanly** | Water **`0.8885`** *(YOLO11s v2)*, Pothole `0.5091`, Garbage **`0.2272`** *(YOLO11s `garbage_v2`)* mAP@50 + mandatory UI confirmation safeguard |
 | **Priority Engine** | **PARTIAL (`rule_based_fallback`)** | Audited `data/processed/complaints/train.csv`: no ground-truth priority column; heuristic rules preserved honestly |
 | **GenAI & FAISS RAG (Live Gemini)** | **PASS** | Live Gujarati chat & complaint draft submitted end-to-end (`draft_submitted_to_complaints: true`) |
 | **Multi-Worker Uvicorn (`--workers 2`)** | **PASS** | `/health` OK + unreachable Redis `fail_open` cleanly returned `[401 x 6]` |

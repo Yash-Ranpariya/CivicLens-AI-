@@ -10,7 +10,7 @@
 | Model (`best.pt` Bytes) | Test Split Images (Instances) | Fresh Precision | Fresh Recall | Fresh F1 | Fresh mAP@50 | Fresh mAP@50-95 | Confusion Matrix Shape |
 |---|---|---|---|---|---|---|---|
 | **Pothole** (`YOLO11n`, `5,505,946` B) | `road_damage` `4,233` imgs (`6,199` boxes) | `0.5655` | `0.4895` | `0.5248` | **`0.5091`** | `0.2512` | `5 × 5` |
-| **Garbage** (`YOLO11n`, `5,483,354` B) | `garbage_fixed` `225` imgs (`758` boxes) | `0.2287` | `0.2602` | `0.2435` | **`0.1914`** | `0.1193` | `11 × 11` |
+| **Garbage** (`YOLO11s` `v2`, `19,152,794` B) | `garbage_v2` `225` imgs (`758` boxes) | **`0.2799`** | **`0.2911`** | **`0.2854`** | **`0.2272`** | **`0.1477`** | `11 × 11` |
 | **Water Leakage** (`YOLO11s` v2, `19,176,666` B) | `water_leakage` `457` imgs (`884` boxes) | **`0.9570`** | **`0.8100`** | **`0.8774`** | **`0.8885`** | **`0.7656`** | `2 × 2` |
 
 **Class Mapping Verified:**
@@ -34,15 +34,15 @@
 
 | Candidate Model | Size (MB) | Precision | Recall | F1 | mAP@50 | mAP@50-95 | Decision |
 |---|---|---|---|---|---|---|---|
-| **Baseline `models/garbage/best.pt` (`YOLO11n`, 46 ep)** | `5.23` | `0.2287` | **`0.2602`** | `0.2435` | **`0.1914`** | **`0.1193`** | **KEPT (Active Model)** |
-| **Candidate A (`runs/garbage_candidate_s640`, `YOLO11s`, 10 ep)** | `18.26` | `0.1981` | `0.2236` | `0.2100` | `0.1417` | `0.1055` | **Rejected (Lower `mAP@50`)** |
-| **Candidate B (`D:\civiclens_runs\garbage_yolo11s_v2`, `YOLO11s`, 36 ep, `erasing=0.0`)** | `18.27` | **`0.2588`** | `0.2466` | **`0.2526`** | `0.1882` | `0.1182` | **Not promoted (`-0.0032` mAP@50 plateau at 640px)** |
+| **v1 Baseline (`models/garbage/best_v1_yolo11n_backup.pt`, `YOLO11n`, 46 ep)** | `5.23` | `0.2287` | `0.2602` | `0.2435` | `0.1914` | `0.1193` | **Backed Up** |
+| **Candidate A (`runs/garbage_candidate_s640`, `YOLO11s` on v1, 10 ep)** | `18.26` | `0.1981` | `0.2236` | `0.2100` | `0.1417` | `0.1055` | **Rejected (Lower `mAP@50`)** |
+| **Candidate B (`D:\civiclens_runs\garbage_yolo11s_v2` on v1, 36 ep)** | `18.27` | `0.2588` | `0.2466` | `0.2526` | `0.1882` | `0.1182` | **Not promoted (`-0.0032` mAP@50)** |
+| **v2 Promoted (`models/garbage/best.pt`, `YOLO11s` on `garbage_v2`, 30 ep)** | **`18.27`** | **`0.2799`** | **`0.2911`** | **`0.2854`** | **`0.2272`** | **`0.1477`** | **PROMOTED (`+0.0358` mAP@50, `+18.7%`)** |
 
-### 2.4 Iterative Retraining Summary (`Water Leakage` Promoted, `Pothole` Polishes Benchmarked)
+### 2.4 Iterative Retraining Summary (`Garbage v2` & `Water Leakage v2` Promoted, `Pothole v2` Dataset Ready)
+- **Garbage (`garbage_v2` `YOLO11s`, 30 epochs):** Promoted to `models/garbage/best.pt` (`best_v1_yolo11n_backup.pt` preserved): test Precision `0.2287 -> 0.2799`, Recall `0.2602 -> 0.2911`, F1 `0.2435 -> 0.2854`, **`mAP@50` `0.1914 -> 0.2272`**, **`mAP@50-95` `0.1193 -> 0.1477`** on the exact untouched `225`-image test split.
 - **Water Leakage (`YOLO11s`, 45 epochs):** Promoted to `models/water_leakage/best.pt` (old `YOLO11n` backed up as `best_yolo11n_v1_backup.pt`): test Precision `+4.21%` (`0.9149 -> 0.9570`), Recall `+2.27%` (`0.7873 -> 0.8100`), F1 `+3.10%` (`0.8464 -> 0.8774`), **`mAP@50` `0.8683 -> 0.8885`**, **`mAP@50-95` `0.7158 -> 0.7656`**.
-- **Pothole (`YOLO11n`, non-mosaic low-LR polish):** Epoch-3 polish weights evaluated on `test` (`4,233` images) reached `P=0.5576, R=0.4886, mAP@50=0.5040, mAP@50-95=0.2480` vs Epoch-12 baseline `0.5091` (resetting optimizer EMA slightly dipped scores); baseline `models/pothole/best.pt` preserved.
-
-- Although `YOLO11s` improved `cap_lid_tab` `mAP@50-95` (`0.1373 -> 0.1887`) and `plastic_bag_wrapper` recall (`0.3944 -> 0.4366`), overall test `mAP@50` fell (`0.1417` vs `0.1914`). Therefore, `models/garbage/best.pt` was **preserved untouched**.
+- **Pothole (`YOLO11n` baseline `0.5091` preserved):** `pothole_v2` (`18,801` train / `4,356` val / `4,233` untouched test) passed validation cleanly, while local GPU training hit the host Windows `C:` free-space (`0.09 GB`) / system commit (`27.98 GB` max) ceiling; baseline `models/pothole/best.pt` remains active.
 
 ### 2.3 Human Confirmation Safeguard Implemented (Phase 8)
 To prevent unreliable automated categorization on low-confidence or fine-grained litter detections:
