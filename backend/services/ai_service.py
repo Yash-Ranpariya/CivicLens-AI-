@@ -138,6 +138,10 @@ def run_detection_and_persist(
         "top_confidence": top_confidence,
         "detection_count": len(detections),
         "detections": detections,
+        "needs_human_confirmation": needs_confirmation,
+        "confirmation_reason": confirmation_reason,
+        "inference_ms": raw_result.get("inference_ms"),
+        "exif_gps": raw_result.get("exif_gps"),
         "created_at": now,
     }
     inserted = db["model_predictions"].insert_one(doc)
@@ -154,5 +158,7 @@ def run_detection_and_persist(
         "skipped_tasks": raw_result.get("skipped_tasks", {}),
         "needs_human_confirmation": needs_confirmation,
         "confirmation_reason": confirmation_reason,
+        "inference_ms": raw_result.get("inference_ms"),
+        "exif_gps": raw_result.get("exif_gps"),
         "created_at": now,
     }

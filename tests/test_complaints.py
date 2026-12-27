@@ -178,3 +178,55 @@ def test_upload_validation_rejects_invalid_files(client: TestClient) -> None:
         files={"file": ("fake.jpg", b"not-a-real-jpeg", "image/jpeg")},
     )
     assert corrupt.status_code == 400
+
+
+def test_nearby_complaints_privacy_and_image_sha256(
+    client: TestClient, sample_pothole_image: Path
+) -> None:
+    cit_a = register_and_login(client, "near_a@civiclens.in")
+    cit_b = register_and_login(client, "near_b@civiclens.in")
+    h_a = {"Authorization": f"Bearer {cit_a['access_token']}"}
+    h_b = {"Authorization": f"Bearer {cit_b['access_token']}"}
+
+    created = client.post(
+        "/api/complaints",
+        headers=h_a,
+        json={
+            "title": "Deep pothole outside school gate",
+            "description": "Hazardous crater affecting morning traffic",
+            "category": "road_damage",
+            "location": {
+                "address": "FC Road",
+                "ward": "Shivajinagar",
+                "city": "Pune",
+                "latitude": 18.5308,
+                "longitude": 73.8475,
+            },
+        },
+    )
+    assert created.status_code == 201
+    cid = created.json()["id"]
+
+    with sample_pothole_image.open("rb") as f:
+        up = client.post(
+            f"/api/complaints/{cid}/image",
+            headers=h_a,
+            files={"file": (sample_pothole_image.name, f, "image/jpeg")},
+        )
+    assert up.status_code == 200
+    sha = up.json().get("image_sha256")
+    assert isinstance(sha, str) and len(sha) == 64
+
+    nearby = client.get(
+        "/api/complaints/nearby?latitude=18.5312&longitude=73.8479&category=road_damage&radius_km=0.35",
+        headers=h_b,
+    )
+    assert nearby.status_code == 200, nearby.text
+    n_body = nearby.json()
+    assert n_body["nearby_open_count"] == 1
+    assert n_body["same_category_open_count"] == 1
+    summary = n_body["items"][0]
+    assert summary["distance_m"] < 150
+    assert summary["ward"] == "Shivajinagar"
+    for private_key in ("user_id", "email", "title", "description", "image_path"):
+        assert private_key not in summary

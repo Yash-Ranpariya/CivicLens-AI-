@@ -50,6 +50,7 @@ class ComplaintResponse(BaseModel):
     priority_reasons: list[str]
     location: LocationSchema
     image_path: str | None = None
+    image_sha256: str | None = None
     ai_prediction_id: str | None = None
     ai_summary: dict[str, Any] | None = None
     resolution_note: str | None = None
@@ -62,3 +63,21 @@ class ComplaintListResponse(BaseModel):
     skip: int
     limit: int
     items: list[ComplaintResponse]
+
+
+class NearbyComplaintSummary(BaseModel):
+    id: str
+    category: ComplaintCategory
+    status: ComplaintStatus
+    priority: PriorityLevel
+    distance_m: int = Field(ge=0)
+    ward: str | None = None
+    city: str = "Pune"
+    created_at: datetime
+
+
+class NearbyComplaintsResponse(BaseModel):
+    radius_km: float
+    nearby_open_count: int
+    same_category_open_count: int
+    items: list[NearbyComplaintSummary] = Field(default_factory=list)

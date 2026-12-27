@@ -21,6 +21,11 @@ class DetectionBox(BaseModel):
     bbox_xywh_norm: list[float]
 
 
+class ExifGpsSchema(BaseModel):
+    latitude: float = Field(ge=-90.0, le=90.0)
+    longitude: float = Field(ge=-180.0, le=180.0)
+
+
 class AIDetectResponse(BaseModel):
     ok: bool
     prediction_id: str | None = None
@@ -33,6 +38,8 @@ class AIDetectResponse(BaseModel):
     skipped_tasks: dict[str, str] = Field(default_factory=dict)
     needs_human_confirmation: bool = False
     confirmation_reason: str | None = None
+    inference_ms: float | None = None
+    exif_gps: ExifGpsSchema | None = None
     created_at: datetime | None = None
 
 

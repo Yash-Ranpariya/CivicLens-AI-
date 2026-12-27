@@ -12,6 +12,7 @@ import type {
   GenAIStatusResponse,
   HealthResponse,
   LocationSchema,
+  NearbyComplaintsResponse,
   NotificationResponse,
   PriorityLevel,
   PriorityPredictResponse,
@@ -152,6 +153,21 @@ export const api = {
   },
 
   getComplaint: (id: string) => request<ComplaintResponse>(`/api/complaints/${id}`),
+
+  listNearbyComplaints: (params: {
+    latitude: number;
+    longitude: number;
+    category?: ComplaintCategory;
+    radius_km?: number;
+  }) => {
+    const qs = new URLSearchParams({
+      latitude: String(params.latitude),
+      longitude: String(params.longitude),
+    });
+    if (params.category) qs.set("category", params.category);
+    if (params.radius_km !== undefined) qs.set("radius_km", String(params.radius_km));
+    return request<NearbyComplaintsResponse>(`/api/complaints/nearby?${qs.toString()}`);
+  },
 
   updateComplaintStatus: (
     id: string,

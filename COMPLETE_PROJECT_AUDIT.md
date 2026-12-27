@@ -11,7 +11,7 @@
 | Audit Domain | Outcome | Verified Post-Phase 8 Evidence |
 |---|---|---|
 | **Original Requirements Coverage** | **18 PASS · 2 PARTIAL · 0 FAIL** | Distributed Redis rate limiting & frontend perf resolved; see [PRODUCTION_READINESS_REPORT.md](PRODUCTION_READINESS_REPORT.md) |
-| **Automated Test Suite (`pytest -v`)** | **`15 passed, 0 failed`** (`144.21s`) | `test_ai.py`, `test_auth.py`, `test_complaints.py`, `test_genai.py`, `test_security_ratelimit.py` *(verified with `garbage_v2` promoted weights)* |
+| **Automated Test Suite (`pytest -v`)** | **`17 passed, 0 failed`** (`150.77s`) | `test_ai.py`, `test_auth.py`, `test_complaints.py`, `test_genai.py`, `test_security_ratelimit.py` *(includes EXIF GPS, concurrency lock, SHA-256 & `/nearby` privacy tests)* |
 | **Frontend Build & Typecheck (`tsc -b && vite build`)** | **Passed (`0` errors, `0` chunk warnings)** | Initial bundle **`236.92 kB`** (`74.94 kB` gzip), down from `884.25 kB` |
 | **Frontend Dependency Audit (`npm audit --omit=dev`)** | **`0` vulnerabilities** | Upgraded `react-router-dom` & `react-router` to `7.18.8` |
 | **Mobile & Desktop UI (`8` Viewports)** | **`96 / 96` checks passed** | `0` console/page errors, `0` overflows, `0` broken images, `0` tiny buttons (`320×720`..`1440×900`) |

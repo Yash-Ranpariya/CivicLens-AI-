@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+import hashlib
+import math
 from pathlib import Path
 from typing import Any
 
@@ -21,6 +23,8 @@ from backend.schemas.complaints import (
     ComplaintStatus,
     ComplaintStatusUpdateRequest,
     LocationSchema,
+    NearbyComplaintSummary,
+    NearbyComplaintsResponse,
     PriorityLevel,
 )
 from backend.security import get_current_user, require_roles
@@ -54,6 +58,7 @@ def _serialize_complaint(doc: dict[str, Any]) -> ComplaintResponse:
         priority_reasons=doc.get("priority_reasons", []),
         location=LocationSchema(**doc.get("location", {})),
         image_path=doc.get("image_path"),
+        image_sha256=doc.get("image_sha256"),
         ai_prediction_id=str(doc["ai_prediction_id"]) if doc.get("ai_prediction_id") else None,
         ai_summary=doc.get("ai_summary"),
         resolution_note=doc.get("resolution_note"),
@@ -129,6 +134,7 @@ async def upload_complaint_image(
         )
 
     raw_bytes, filename, _ = await validate_and_read_image(file)
+    image_sha256 = hashlib.sha256(raw_bytes).hexdigest()
     rel_path = save_uploaded_image(raw_bytes, filename)
 
     ai_result = run_detection_and_persist(
@@ -142,6 +148,18 @@ async def upload_complaint_image(
     updated_category = complaint["category"]
     if updated_category == "other" and ai_result.get("detected_category"):
         updated_category = ai_result["detected_category"]
+
+    loc = dict(complaint.get("location") or {})
+    exif_gps = ai_result.get("exif_gps")
+    if (
+        loc.get("latitude") is None
+        and loc.get("longitude") is None
+        and isinstance(exif_gps, dict)
+        and exif_gps.get("latitude") is not None
+        and exif_gps.get("longitude") is not None
+    ):
+        loc["latitude"] = exif_gps["latitude"]
+        loc["longitude"] = exif_gps["longitude"]
 
     detected_labels = [d["class_name"] for d in ai_result["detections"]]
     prio = get_priority_service().predict(
@@ -159,6 +177,7 @@ async def upload_complaint_image(
         "detection_count": ai_result["detection_count"],
         "labels": sorted(set(detected_labels)),
         "skipped_tasks": ai_result["skipped_tasks"],
+        "inference_ms": ai_result.get("inference_ms"),
     }
     now = datetime.now(timezone.utc)
     db["complaints"].update_one(
@@ -166,7 +185,9 @@ async def upload_complaint_image(
         {
             "$set": {
                 "category": updated_category,
+                "location": loc,
                 "image_path": rel_path,
+                "image_sha256": image_sha256,
                 "ai_prediction_id": ObjectId(ai_result["prediction_id"]),
                 "ai_summary": ai_summary,
                 "priority": prio["priority"],
@@ -225,6 +246,85 @@ def list_complaints(
     )
     items = [_serialize_complaint(doc) for doc in cursor]
     return ComplaintListResponse(total=total, skip=skip, limit=limit, items=items)
+
+
+def _haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+    """Compute great-circle distance in kilometers between two WGS84 points."""
+    r = 6371.0
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    dp = math.radians(lat2 - lat1)
+    dl = math.radians(lon2 - lon1)
+    a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return 2.0 * r * math.asin(min(1.0, math.sqrt(a)))
+
+
+@router.get("/nearby", response_model=NearbyComplaintsResponse)
+def list_nearby_open_complaints(
+    latitude: float = Query(..., ge=-90.0, le=90.0),
+    longitude: float = Query(..., ge=-180.0, le=180.0),
+    category: ComplaintCategory | None = Query(default=None),
+    radius_km: float = Query(default=0.35, gt=0.0, le=5.0),
+    current_user: dict[str, Any] = Depends(get_current_user),
+    db: Database = Depends(get_db),
+) -> NearbyComplaintsResponse:
+    """Return anonymized counts and closest open reports near coordinates to flag duplicate hazards."""
+    lat_delta = radius_km / 111.0 + 0.005
+    lng_scale = max(0.2, abs(math.cos(math.radians(latitude))))
+    lng_delta = radius_km / (111.0 * lng_scale) + 0.005
+
+    cursor = db["complaints"].find(
+        {
+            "status": {"$in": ["pending", "in_progress"]},
+            "location.latitude": {"$gte": latitude - lat_delta, "$lte": latitude + lat_delta},
+            "location.longitude": {"$gte": longitude - lng_delta, "$lte": longitude + lng_delta},
+        },
+        {
+            "_id": 1,
+            "category": 1,
+            "status": 1,
+            "priority": 1,
+            "location.ward": 1,
+            "location.city": 1,
+            "location.latitude": 1,
+            "location.longitude": 1,
+            "created_at": 1,
+        },
+    ).limit(200)
+
+    matches: list[tuple[float, NearbyComplaintSummary]] = []
+    same_cat_count = 0
+    for doc in cursor:
+        loc = doc.get("location") or {}
+        dlat, dlng = loc.get("latitude"), loc.get("longitude")
+        if dlat is None or dlng is None:
+            continue
+        dist_km = _haversine_km(latitude, longitude, float(dlat), float(dlng))
+        if dist_km <= radius_km:
+            if category is not None and doc.get("category") == category:
+                same_cat_count += 1
+            matches.append(
+                (
+                    dist_km,
+                    NearbyComplaintSummary(
+                        id=str(doc["_id"]),
+                        category=doc["category"],
+                        status=doc["status"],
+                        priority=doc["priority"],
+                        distance_m=max(1, int(round(dist_km * 1000.0))),
+                        ward=loc.get("ward"),
+                        city=loc.get("city") or "Pune",
+                        created_at=doc["created_at"],
+                    ),
+                )
+            )
+
+    matches.sort(key=lambda pair: pair[0])
+    return NearbyComplaintsResponse(
+        radius_km=radius_km,
+        nearby_open_count=len(matches),
+        same_category_open_count=same_cat_count,
+        items=[item for _, item in matches[:5]],
+    )
 
 
 @router.get("/{complaint_id}", response_model=ComplaintResponse)

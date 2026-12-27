@@ -59,6 +59,10 @@ Validates uploaded image (`.jpg`, `.jpeg`, `.png`, `.webp`, max `MAX_UPLOAD_MB`,
 Lists complaints sorted newest-first with optional filters:
 - Query params: `category`, `status` (`pending` | `in_progress` | `resolved` | `rejected`), `priority`, `mine_only` (`bool`), `skip`, `limit`.
 
+### `GET /api/complaints/nearby`
+Returns anonymized nearby open complaint counts and up to 5 closest open reports (`id`, `category`, `status`, `priority`, `distance_m`, `ward`, `city`, `created_at` — zero citizen PII) within `radius_km` to flag potential duplicate hazards.
+- Query params: `latitude` (required), `longitude` (required), `category` (optional), `radius_km` (default `0.35`, max `5.0`).
+
 ### `GET /api/complaints/{complaint_id}`
 Returns a single complaint (`400` invalid ObjectId, `404` not found).
 
@@ -80,8 +84,14 @@ Runs available trained YOLO models on an uploaded image (`multipart/form-data` `
 - `detected_category`: top detected civic category (`road_damage`, `garbage`, `water_leakage`, or `null` if `0` detections)
 - `top_confidence`: highest detection score (or `null`)
 - `detections`: list of `{ task, civic_category, class_id, class_name, display_label, confidence, bbox_xyxy, bbox_xywh_norm }`
+- `needs_human_confirmation` & `confirmation_reason`: explicit confirmation flags when confidence `< 0.45`, `0` detections, or `garbage` category
+- `inference_ms`: server inference latency in milliseconds
+- `exif_gps`: optional real `{ latitude, longitude }` parsed from embedded JPEG EXIF metadata (never fabricated)
 - `skipped_tasks`: any unavailable/missing models (never fabricates detections)
 - Query params: `tasks` (e.g. `pothole,water_leakage`), `conf` (`0.05`–`0.95`), `complaint_id`.
+
+### `GET /api/ai/predictions/{prediction_id}`
+Returns a persisted AI prediction record (owner or `admin` only) including `needs_human_confirmation`, `confirmation_reason`, `inference_ms`, and `exif_gps`.
 
 ### `POST /api/ai/priority`
 Evaluates complaint severity (`Low`, `Medium`, `High`, `Critical`), numeric score (`0–100`), `mode` (`ml_model` or `rule_based_fallback`), and explanation `reasons`.

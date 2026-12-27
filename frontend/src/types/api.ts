@@ -55,6 +55,7 @@ export interface ComplaintResponse {
   priority_reasons: string[];
   location: LocationSchema;
   image_path?: string | null;
+  image_sha256?: string | null;
   ai_prediction_id?: string | null;
   ai_summary?: AISummary | null;
   resolution_note?: string | null;
@@ -94,7 +95,27 @@ export interface AIDetectResponse {
   skipped_tasks: Record<string, string>;
   needs_human_confirmation?: boolean;
   confirmation_reason?: string | null;
+  inference_ms?: number | null;
+  exif_gps?: { latitude: number; longitude: number } | null;
   created_at?: string | null;
+}
+
+export interface NearbyComplaintSummary {
+  id: string;
+  category: ComplaintCategory;
+  status: ComplaintStatus;
+  priority: PriorityLevel;
+  distance_m: number;
+  ward?: string | null;
+  city: string;
+  created_at: string;
+}
+
+export interface NearbyComplaintsResponse {
+  radius_km: number;
+  nearby_open_count: number;
+  same_category_open_count: number;
+  items: NearbyComplaintSummary[];
 }
 
 export interface AIModelsStatusResponse {

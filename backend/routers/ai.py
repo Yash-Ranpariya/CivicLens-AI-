@@ -90,6 +90,10 @@ def get_prediction_by_id(
         detections=doc.get("detections", []),
         available_models=doc.get("available_models", []),
         skipped_tasks=doc.get("skipped_tasks", {}),
+        needs_human_confirmation=bool(doc.get("needs_human_confirmation", False)),
+        confirmation_reason=doc.get("confirmation_reason"),
+        inference_ms=doc.get("inference_ms"),
+        exif_gps=doc.get("exif_gps"),
         created_at=doc.get("created_at"),
     )
 

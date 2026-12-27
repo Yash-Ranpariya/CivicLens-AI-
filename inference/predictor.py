@@ -7,13 +7,17 @@ safely, supports single or multi-model inference, and returns structured JSON de
 from __future__ import annotations
 
 import io
+import math
 import os
+import threading
+import time
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 import torch
 from PIL import Image, ImageOps
+from PIL.ExifTags import GPSTAGS, TAGS
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 os.environ.setdefault("YOLO_CONFIG_DIR", str(PROJECT_ROOT / ".ultralytics"))
@@ -43,6 +47,7 @@ class CivicLensPredictor:
         self.default_conf = float(default_conf)
         self.default_iou = float(default_iou)
         self.models: dict[str, YOLO] = {}
+        self._locks: dict[str, threading.RLock] = {}
         self.unavailable_models: dict[str, str] = {}
         self._load_available_models()
 
@@ -57,6 +62,7 @@ class CivicLensPredictor:
                 continue
             try:
                 self.models[task] = YOLO(str(resolved))
+                self._locks[task] = threading.RLock()
             except Exception as exc:
                 self.unavailable_models[task] = f"Failed to load {resolved}: {exc}"
 
@@ -67,12 +73,78 @@ class CivicLensPredictor:
             "loaded_models": {
                 task: {
                     "path": str(self.model_paths[task]),
+                    "size_bytes": Path(self.model_paths[task]).stat().st_size,
                     "classes": list(model.names.values()),
                 }
                 for task, model in self.models.items()
             },
             "unavailable_models": dict(self.unavailable_models),
         }
+
+    @staticmethod
+    def _dms_to_decimal(dms: Any, ref: str | None) -> float | None:
+        """Convert EXIF DMS rational tuple to signed decimal degrees."""
+        if not isinstance(dms, (tuple, list)) or len(dms) != 3:
+            return None
+        try:
+            vals: list[float] = []
+            for part in dms:
+                vals.append(float(part[0]) / float(part[1]) if isinstance(part, tuple) else float(part))
+            deg, mins, secs = vals
+            if any(not math.isfinite(v) for v in (deg, mins, secs)):
+                return None
+            decimal = deg + mins / 60.0 + secs / 3600.0
+            if str(ref or "").strip().upper() in ("S", "W"):
+                decimal = -abs(decimal)
+            return round(decimal, 6)
+        except Exception:
+            return None
+
+    @classmethod
+    def _extract_exif_gps(
+        cls,
+        image_input: str | Path | bytes | bytearray | Image.Image | np.ndarray,
+    ) -> dict[str, float] | None:
+        """Safely extract real GPS coordinates from image EXIF metadata if embedded."""
+        try:
+            im: Image.Image | None = None
+            should_close = False
+            if isinstance(image_input, (str, Path)):
+                im = Image.open(image_input)
+                should_close = True
+            elif isinstance(image_input, (bytes, bytearray)):
+                im = Image.open(io.BytesIO(image_input))
+                should_close = True
+            elif isinstance(image_input, Image.Image):
+                im = image_input
+            else:
+                return None
+
+            try:
+                exif = im.getexif()
+                if not exif:
+                    return None
+                gps_tag_id = next((k for k, v in TAGS.items() if v == "GPSInfo"), None)
+                if gps_tag_id is None:
+                    return None
+                raw_gps = exif.get_ifd(gps_tag_id) if hasattr(exif, "get_ifd") else exif.get(gps_tag_id)
+                if not isinstance(raw_gps, dict) or not raw_gps:
+                    return None
+                gps_named = {GPSTAGS.get(k, k): v for k, v in raw_gps.items()}
+                lat = cls._dms_to_decimal(gps_named.get("GPSLatitude"), gps_named.get("GPSLatitudeRef"))
+                lng = cls._dms_to_decimal(gps_named.get("GPSLongitude"), gps_named.get("GPSLongitudeRef"))
+                if lat is None or lng is None:
+                    return None
+                if not (-90.0 <= lat <= 90.0 and -180.0 <= lng <= 180.0):
+                    return None
+                if lat == 0.0 and lng == 0.0:
+                    return None
+                return {"latitude": lat, "longitude": lng}
+            finally:
+                if should_close and im is not None:
+                    im.close()
+        except Exception:
+            return None
 
     @staticmethod
     def _decode_image(
@@ -122,6 +194,7 @@ class CivicLensPredictor:
         iou: float | None = None,
     ) -> dict[str, Any]:
         """Run detection on an uploaded image across requested or all loaded tasks."""
+        started = time.perf_counter()
         pil_img, err = self._decode_image(image_input)
         if err is not None or pil_img is None:
             return {
@@ -132,6 +205,7 @@ class CivicLensPredictor:
                 "skipped_tasks": {},
             }
 
+        exif_gps = self._extract_exif_gps(image_input)
         target_tasks = tasks or list(self.model_paths.keys())
         conf_thresh = self.default_conf if conf is None else float(conf)
         iou_thresh = self.default_iou if iou is None else float(iou)
@@ -147,13 +221,15 @@ class CivicLensPredictor:
                 continue
 
             model = self.models[task]
-            results = model.predict(
-                source=pil_img,
-                conf=conf_thresh,
-                iou=iou_thresh,
-                device=self.device,
-                verbose=False,
-            )
+            lock = self._locks.setdefault(task, threading.RLock())
+            with lock:
+                results = model.predict(
+                    source=pil_img,
+                    conf=conf_thresh,
+                    iou=iou_thresh,
+                    device=self.device,
+                    verbose=False,
+                )
             for res in results:
                 if res.boxes is None:
                     continue
@@ -177,6 +253,7 @@ class CivicLensPredictor:
                     )
 
         detections.sort(key=lambda d: d["confidence"], reverse=True)
+        inference_ms = round((time.perf_counter() - started) * 1000.0, 2)
         return {
             "ok": True,
             "error": None,
@@ -184,6 +261,8 @@ class CivicLensPredictor:
             "detection_count": len(detections),
             "detections": detections,
             "skipped_tasks": skipped_tasks,
+            "inference_ms": inference_ms,
+            "exif_gps": exif_gps,
         }
 
 

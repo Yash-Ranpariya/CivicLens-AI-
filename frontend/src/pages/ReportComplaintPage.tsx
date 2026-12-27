@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useState } from "react";
+import React, { Suspense, lazy, useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   AlertTriangle,
@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { api, ApiError } from "../api/client";
 import { useToast } from "../context/ToastContext";
-import type { AIDetectResponse, ComplaintCategory } from "../types/api";
+import type { AIDetectResponse, ComplaintCategory, NearbyComplaintsResponse } from "../types/api";
 import { CATEGORY_LABELS, formatConfidence } from "../lib/format";
 import { AppShell } from "../components/layout/AppShell";
 import { Button, Skeleton, SurfaceCard } from "../components/ui/Primitives";
@@ -61,11 +61,37 @@ export function ReportComplaintPage() {
   const [ward, setWard] = useState("");
   const [city, setCity] = useState("Pune");
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [coordsSource, setCoordsSource] = useState<"gps" | "exif" | "map" | null>(null);
   const [locating, setLocating] = useState(false);
+  const [nearby, setNearby] = useState<NearbyComplaintsResponse | null>(null);
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [categoryVerified, setCategoryVerified] = useState(false);
+
+  useEffect(() => {
+    if (!coords) {
+      setNearby(null);
+      return;
+    }
+    let cancelled = false;
+    api
+      .listNearbyComplaints({
+        latitude: coords.lat,
+        longitude: coords.lng,
+        category: confirmedCategory,
+        radius_km: 0.35,
+      })
+      .then((res) => {
+        if (!cancelled) setNearby(res);
+      })
+      .catch(() => {
+        if (!cancelled) setNearby(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [coords, confirmedCategory]);
 
   const attachFile = (chosen: File | undefined | null) => {
     if (!chosen) return;
@@ -97,11 +123,15 @@ export function ReportComplaintPage() {
     try {
       const res = await api.detectImage(file);
       setAiPreview(res);
+      if (res.exif_gps && !coords) {
+        setCoords({ lat: res.exif_gps.latitude, lng: res.exif_gps.longitude });
+        setCoordsSource("exif");
+      }
       pushToast({
         kind: "info",
         title: "AI inspection complete",
         message: res.detected_category
-          ? `Suggested category: ${CATEGORY_LABELS[res.detected_category]} (${res.detection_count} detection(s))`
+          ? `Suggested category: ${CATEGORY_LABELS[res.detected_category]} (${res.detection_count} detection(s))${res.exif_gps ? " · EXIF GPS captured" : ""}`
           : "No trained defect classes exceeded confidence threshold.",
       });
     } catch (err) {
@@ -128,6 +158,7 @@ export function ReportComplaintPage() {
           lat: Number(pos.coords.latitude.toFixed(6)),
           lng: Number(pos.coords.longitude.toFixed(6)),
         });
+        setCoordsSource("gps");
         setLocating(false);
         pushToast({ kind: "success", title: "GPS coordinates captured" });
       },
@@ -384,7 +415,9 @@ export function ReportComplaintPage() {
                       {aiPreview.detected_category
                         ? `${CATEGORY_LABELS[aiPreview.detected_category]} · Confidence ${formatConfidence(
                             aiPreview.top_confidence
-                          )} (${aiPreview.detection_count} detections)`
+                          )} (${aiPreview.detection_count} detections${
+                            aiPreview.inference_ms ? ` · ${Math.round(aiPreview.inference_ms)} ms` : ""
+                          })`
                         : "No automated detection exceeded confidence threshold"}
                     </p>
                   </div>
@@ -565,12 +598,30 @@ export function ReportComplaintPage() {
                 </div>
               </div>
 
-              <div className="bg-[#F6F5F0] border border-[#E5E5DF] rounded-md p-3 text-xs flex items-center justify-between">
-                <span className="text-[#727873]">Pinned Coordinates</span>
+              <div className="bg-[#F6F5F0] border border-[#E5E5DF] rounded-md p-3 text-xs flex items-center justify-between gap-2">
+                <span className="text-[#727873]">
+                  Pinned Coordinates
+                  {coordsSource === "exif" ? " (from Photo EXIF)" : ""}
+                </span>
                 <span className="font-medium text-[#202A27] tabular-nums">
                   {coords ? `${coords.lat}, ${coords.lng}` : "Click map or click Use GPS"}
                 </span>
               </div>
+
+              {nearby && nearby.nearby_open_count > 0 && (
+                <div className="bg-[#F8F3E6] border border-[#E7D8B1] rounded-md p-3 text-xs text-[#6B4B16] space-y-1">
+                  <p className="font-semibold text-[#202A27]">
+                    {nearby.same_category_open_count > 0
+                      ? `${nearby.same_category_open_count} open ${CATEGORY_LABELS[confirmedCategory]} report(s) within 350 m`
+                      : `${nearby.nearby_open_count} open civic report(s) within 350 m`}
+                  </p>
+                  <p>
+                    Closest ticket is {nearby.items[0]?.distance_m ?? 0} m away (
+                    {nearby.items[0]?.status.replace("_", " ")}, {nearby.items[0]?.priority} priority).
+                    Submit only if this is a distinct hazard or new evidence.
+                  </p>
+                </div>
+              )}
 
               <div className="pt-2 flex flex-col-reverse sm:flex-row justify-between gap-2">
                 <Button type="button" variant="secondary" onClick={() => setStep(2)}>
@@ -589,7 +640,10 @@ export function ReportComplaintPage() {
               <Suspense fallback={<Skeleton className="h-[320px] sm:h-[420px]" />}>
                 <ComplaintMap
                   pickLocation={coords}
-                  onPickLocation={(c) => setCoords(c)}
+                  onPickLocation={(c) => {
+                    setCoords(c);
+                    setCoordsSource("map");
+                  }}
                   heightClass="h-[320px] sm:h-[420px]"
                 />
               </Suspense>
